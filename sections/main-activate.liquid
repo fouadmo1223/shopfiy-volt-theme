@@ -1,0 +1,18 @@
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  {%- capture page_title -%}{{ 'customer.activate.title' | t }}{%- endcapture -%}
+  {% render 'account-shell', title: page_title %}
+  <div class="card max-w-xl p-[clamp(24px,4vw,40px)]">
+    <p class="mb-5 text-muted">{{ 'customer.activate.text' | t }}</p>
+    {%- form 'activate_customer_password', class: 'flex flex-col gap-3' -%}
+      {%- if form.errors -%}<div class="rounded-2xl bg-sale p-4 font-bold text-on-accent" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label class="flex flex-col gap-2 text-sm text-muted">{{ 'customer.password' | t }}<input class="field" type="password" name="customer[password]" autocomplete="new-password" required></label>
+      <label class="flex flex-col gap-2 text-sm text-muted">{{ 'customer.password_confirm' | t }}<input class="field" type="password" name="customer[password_confirmation]" autocomplete="new-password" required></label>
+      <button class="btn-accent mt-2 self-start">{{ 'customer.activate.submit' | t }}</button>
+      <button class="text-sm text-muted underline self-start" name="decline">{{ 'customer.activate.decline' | t }}</button>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Activate account", "class": "v-main-activate", "settings": [], "enabled_on": { "templates": ["customers/activate_account"] } }
+{% endschema %}

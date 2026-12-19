@@ -1,0 +1,48 @@
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  {%- capture page_title -%}{{ 'customer.orders.order' | t: name: order.name }}{%- endcapture -%}
+  {% render 'account-shell', title: page_title %}
+  <p class="-mt-6 mb-8 flex flex-wrap items-center gap-3 text-muted">{{ order.created_at | time_tag: format: 'date_at_time' }} {% render 'order-status', order: order %}</p>
+  {%- if order.cancelled -%}<p class="mb-6 rounded-2xl bg-sale p-4 font-bold text-on-accent">{{ 'customer.orders.cancelled_on' | t: date: order.cancelled_at }} · {{ order.cancel_reason_label }}</p>{%- endif -%}
+  <div class="flex flex-wrap gap-6">
+    <div class="card min-w-0 flex-[2_1_560px] px-6">
+      <ul role="list">
+        {%- for item in order.line_items -%}
+          <li class="flex gap-4 border-b border-surface-2 py-5 last:border-0">
+            <span class="relative block aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl bg-surface-2">
+              {%- if item.image -%}{{ item.image | image_url: width: 200 | image_tag: loading: 'lazy', class: 'absolute inset-0 size-full object-cover', alt: item.title }}{%- endif -%}
+            </span>
+            <div class="flex-1">
+              <a href="{{ item.url }}" class="font-bold">{{ item.product.title | default: item.title }}</a>
+              {%- unless item.variant.title == 'Default Title' -%}<p class="text-sm text-muted">{{ item.variant.title }}</p>{%- endunless -%}
+              <p class="text-sm text-muted">{{ 'products.quantity' | t }}: {{ item.quantity }}</p>
+              {%- if item.fulfillment -%}
+                <p class="mt-1 text-sm">{{ item.fulfillment.created_at | time_tag: format: 'date' }}
+                  {%- if item.fulfillment.tracking_url -%} · <a href="{{ item.fulfillment.tracking_url }}" class="text-accent underline" target="_blank" rel="noopener">{{ 'customer.orders.track' | t }}</a>{%- endif -%}
+                </p>
+              {%- endif -%}
+            </div>
+            <strong>{{ item.final_line_price | money }}</strong>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+    <aside class="flex flex-[1_1_300px] flex-col gap-4 self-start">
+      <div class="card flex flex-col gap-2.5 p-6">
+        <div class="flex justify-between"><span class="text-muted">{{ 'cart.subtotal' | t }}</span><span>{{ order.line_items_subtotal_price | money }}</span></div>
+        {%- for discount in order.cart_level_discount_applications -%}<div class="flex justify-between text-accent"><span>{{ discount.title }}</span><span>−{{ discount.total_allocated_amount | money }}</span></div>{%- endfor -%}
+        {%- for line in order.shipping_methods -%}<div class="flex justify-between"><span class="text-muted">{{ line.title }}</span><span>{{ line.price | money }}</span></div>{%- endfor -%}
+        {%- for line in order.tax_lines -%}<div class="flex justify-between"><span class="text-muted">{{ line.title }} ({{ line.rate_percentage }}%)</span><span>{{ line.price | money }}</span></div>{%- endfor -%}
+        <div class="mt-2 flex justify-between border-t border-line pt-3 text-lg font-bold"><span>{{ 'cart.total' | t }}</span><span>{{ order.total_price | money_with_currency }}</span></div>
+      </div>
+      {%- if order.shipping_address -%}
+        <div class="card p-6"><h2 class="mb-2 font-bold">{{ 'customer.orders.shipping_address' | t }}</h2><div class="text-sm text-muted">{{ order.shipping_address | format_address }}</div></div>
+      {%- endif -%}
+      <div class="card p-6"><h2 class="mb-2 font-bold">{{ 'customer.orders.billing_address' | t }}</h2><div class="text-sm text-muted">{{ order.billing_address | format_address }}</div></div>
+      <a href="{{ routes.account_url }}" class="btn-ghost">{% render 'icon', name: 'arrow-left', class: 'size-4', flip: true %} {{ 'customer.orders.back' | t }}</a>
+    </aside>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Order", "class": "v-main-order", "settings": [], "enabled_on": { "templates": ["customers/order"] } }
+{% endschema %}

@@ -1,0 +1,12 @@
+{% doc %}
+  Shared heading and breadcrumb for customer account pages.
+
+  @param {string} title - Page heading
+{% enddoc %}
+<nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+  <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+  <span aria-hidden="true">/</span>
+  {%- if customer -%}<a href="{{ routes.account_url }}" class="hover:text-fg">{{ 'customer.account' | t }}</a> <span aria-hidden="true">/</span>{%- endif -%}
+  <span class="text-fg" aria-current="page">{{ title }}</span>
+</nav>
+<h1 class="h-display mb-9 text-[clamp(48px,8vw,112px)]">{{ title }}<span class="text-accent">.</span></h1>

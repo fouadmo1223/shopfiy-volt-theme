@@ -1,0 +1,52 @@
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  {%- capture page_title -%}{{ 'customer.login.title' | t }}{%- endcapture -%}
+  {% render 'account-shell', title: page_title %}
+  <div class="flex flex-wrap gap-6">
+    <div class="card flex flex-[1_1_380px] flex-col gap-4 p-[clamp(24px,4vw,40px)]">
+      <div id="LoginBox" data-account-panel>
+        <h2 class="mb-5 text-2xl font-black uppercase">{{ 'customer.login.heading' | t }}</h2>
+        {%- form 'customer_login', class: 'flex flex-col gap-3' -%}
+          {%- if form.errors -%}<div class="rounded-2xl bg-sale p-4 font-bold text-on-accent" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+          <label class="flex flex-col gap-2 text-sm text-muted">{{ 'contact.email' | t }}<input class="field" type="email" name="customer[email]" autocomplete="email" autocorrect="off" autocapitalize="off" required></label>
+          {%- if form.password_needed -%}
+            <label class="flex flex-col gap-2 text-sm text-muted">{{ 'customer.password' | t }}<input class="field" type="password" name="customer[password]" autocomplete="current-password" required></label>
+            <a href="#RecoverBox" class="self-start text-sm underline" data-account-toggle="RecoverBox">{{ 'customer.login.forgot' | t }}</a>
+          {%- endif -%}
+          <button class="btn-accent mt-2">{{ 'customer.login.submit' | t }}</button>
+        {%- endform -%}
+      </div>
+      <div id="RecoverBox" data-account-panel hidden>
+        <h2 class="mb-2 text-2xl font-black uppercase">{{ 'customer.recover.heading' | t }}</h2>
+        <p class="mb-5 text-muted">{{ 'customer.recover.text' | t }}</p>
+        {%- form 'recover_customer_password', class: 'flex flex-col gap-3' -%}
+          {%- if form.posted_successfully? -%}<p class="rounded-2xl bg-accent p-4 font-bold text-on-accent" role="status" data-recover-success>{{ 'customer.recover.success' | t }}</p>{%- endif -%}
+          {%- if form.errors -%}<div class="rounded-2xl bg-sale p-4 font-bold text-on-accent" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+          <label class="flex flex-col gap-2 text-sm text-muted">{{ 'contact.email' | t }}<input class="field" type="email" name="email" autocomplete="email" required></label>
+          <button class="btn-accent mt-2">{{ 'customer.recover.submit' | t }}</button>
+          <a href="#LoginBox" class="self-start text-sm underline" data-account-toggle="LoginBox">{{ 'customer.recover.cancel' | t }}</a>
+        {%- endform -%}
+      </div>
+    </div>
+    <div class="flex flex-[1_1_380px] flex-col justify-between gap-6 rounded-card bg-accent p-[clamp(24px,4vw,40px)] text-on-accent">
+      <div>
+        <h2 class="h-display text-[clamp(32px,4vw,52px)]">{{ 'customer.register.pitch' | t }}</h2>
+        <ul class="mt-6 flex flex-col gap-3 font-medium" role="list">
+          <li class="flex items-center gap-3">{% render 'icon', name: 'check', class: 'size-5' %}{{ 'customer.register.perk_orders' | t }}</li>
+          <li class="flex items-center gap-3">{% render 'icon', name: 'check', class: 'size-5' %}{{ 'customer.register.perk_checkout' | t }}</li>
+          <li class="flex items-center gap-3">{% render 'icon', name: 'check', class: 'size-5' %}{{ 'customer.register.perk_drops' | t }}</li>
+        </ul>
+      </div>
+      <a href="{{ routes.account_register_url }}" class="btn self-start bg-bg text-fg">{{ 'customer.register.title' | t }}</a>
+    </div>
+  </div>
+  {%- if shop.checkout.guest_login -%}
+    <div class="card mt-6 flex flex-wrap items-center justify-between gap-4 p-6">
+      <p class="font-bold">{{ 'customer.login.guest' | t }}</p>
+      {%- form 'guest_login' -%}<button class="btn-ghost">{{ 'customer.login.guest_button' | t }}</button>{%- endform -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{ "name": "Login", "class": "v-main-login", "settings": [], "enabled_on": { "templates": ["customers/login"] } }
+{% endschema %}

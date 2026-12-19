@@ -1,0 +1,18 @@
+{% doc %}
+  Coloured badge for an order's fulfillment status.
+
+  @param {object} order - The order
+{% enddoc %}
+{%- liquid
+  assign cls = 'bg-surface-2 text-fg'
+  case order.fulfillment_status
+    when 'fulfilled'
+      assign cls = 'bg-accent text-on-accent'
+    when 'partial'
+      assign cls = 'bg-[#FFB46B] text-black'
+  endcase
+  if order.cancelled
+    assign cls = 'bg-sale text-on-accent'
+  endif
+-%}
+<span class="badge {{ cls }}">{% if order.cancelled %}{{ 'customer.orders.cancelled' | t }}{% else %}{{ order.fulfillment_status_label }}{% endif %}</span>

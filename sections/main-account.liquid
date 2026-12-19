@@ -1,0 +1,50 @@
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  {%- capture page_title -%}{{ 'customer.account_hello' | t: name: customer.first_name | default: customer.email }}{%- endcapture -%}
+  {% render 'account-shell', title: page_title %}
+  <div class="flex flex-wrap gap-6">
+    <div class="flex min-w-0 flex-[2_1_560px] flex-col gap-4">
+      <h2 class="text-2xl font-black uppercase">{{ 'customer.orders.title' | t }}</h2>
+      {%- paginate customer.orders by 10 -%}
+        {%- for order in customer.orders -%}
+          <a href="{{ order.customer_url }}" class="card flex flex-wrap items-center gap-x-6 gap-y-3 p-5 transition hover:border-fg">
+            <div class="flex -space-x-3 rtl:space-x-reverse">
+              {%- for item in order.line_items limit: 3 -%}
+                <span class="relative block size-14 overflow-hidden rounded-xl border-2 border-surface bg-surface-2">
+                  {%- if item.image -%}{{ item.image | image_url: width: 120 | image_tag: loading: 'lazy', class: 'absolute inset-0 size-full object-cover', alt: '' }}{%- endif -%}
+                </span>
+              {%- endfor -%}
+            </div>
+            <div class="flex-1">
+              <p class="font-bold">{{ 'customer.orders.order' | t: name: order.name }}</p>
+              <p class="text-sm text-muted">{{ order.created_at | time_tag: format: 'date' }}</p>
+            </div>
+            {% render 'order-status', order: order %}
+            <strong>{{ order.total_price | money }}</strong>
+          </a>
+        {%- else -%}
+          <div class="card p-8 text-center">
+            <p class="text-lg text-muted">{{ 'customer.orders.none' | t }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="btn-accent mt-5">{{ 'general.shop_now' | t }}</a>
+          </div>
+        {%- endfor -%}
+        {%- if paginate.pages > 1 -%}<div class="mt-4">{{ paginate | default_pagination }}</div>{%- endif -%}
+      {%- endpaginate -%}
+    </div>
+    <aside class="flex flex-[1_1_300px] flex-col gap-4 self-start">
+      <div class="card p-6">
+        <h2 class="mb-3 text-lg font-bold">{{ 'customer.details' | t }}</h2>
+        <p>{{ customer.name }}</p>
+        <p class="text-muted">{{ customer.email }}</p>
+        {%- if customer.default_address -%}
+          <div class="mt-3 text-sm text-muted">{{ customer.default_address | format_address }}</div>
+        {%- endif -%}
+        <a href="{{ routes.account_addresses_url }}" class="mt-4 inline-block text-sm underline">{{ 'customer.addresses.manage' | t: count: customer.addresses_count }}</a>
+      </div>
+      <a href="{{ routes.account_logout_url }}" class="btn-ghost">{% render 'icon', name: 'arrow-left', class: 'size-4', flip: true %} {{ 'customer.logout' | t }}</a>
+    </aside>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Account", "class": "v-main-account", "settings": [], "enabled_on": { "templates": ["customers/account"] } }
+{% endschema %}

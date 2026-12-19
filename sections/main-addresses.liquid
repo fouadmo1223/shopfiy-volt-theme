@@ -1,0 +1,50 @@
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  {%- capture page_title -%}{{ 'customer.addresses.title' | t }}{%- endcapture -%}
+  {% render 'account-shell', title: page_title %}
+  {%- paginate customer.addresses by 10 -%}
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {%- for address in customer.addresses -%}
+        <div class="card flex flex-col gap-3 p-6">
+          {%- if address == customer.default_address -%}<span class="badge self-start bg-accent text-on-accent">{{ 'customer.addresses.default' | t }}</span>{%- endif -%}
+          <div class="text-muted">{{ address | format_address }}</div>
+          <div class="mt-auto flex gap-3">
+            <button type="button" class="btn-ghost min-h-10" data-drawer-open="EditAddress-{{ address.id }}" aria-controls="EditAddress-{{ address.id }}" aria-expanded="false">{{ 'customer.addresses.edit' | t }}</button>
+            <form method="post" action="{{ routes.account_addresses_url }}/{{ address.id }}" data-confirm="{{ 'customer.addresses.delete_confirm' | t | escape }}">
+              <input type="hidden" name="_method" value="delete">
+              <button class="min-h-10 text-sm text-muted underline">{{ 'customer.addresses.delete' | t }}</button>
+            </form>
+          </div>
+        </div>
+        <div id="EditAddress-{{ address.id }}" class="fixed inset-0 z-[80]" data-drawer role="dialog" aria-modal="true" aria-label="{{ 'customer.addresses.edit' | t }}">
+          <div class="absolute inset-0 bg-black/60" data-drawer-close></div>
+          <div class="absolute inset-y-0 end-0 flex w-[min(100vw,520px)] flex-col overflow-y-auto bg-bg p-7" data-drawer-panel data-drawer-side="end">
+            <div class="mb-5 flex items-center justify-between"><h2 class="text-2xl font-black uppercase">{{ 'customer.addresses.edit' | t }}</h2><button type="button" class="icon-btn" data-drawer-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+            {%- form 'customer_address', address -%}
+              {% render 'address-form', form: form, id: address.id %}
+              <button class="btn-accent mt-5">{{ 'customer.addresses.save' | t }}</button>
+            {%- endform -%}
+          </div>
+        </div>
+      {%- endfor -%}
+      <button type="button" class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line text-muted hover:border-fg hover:text-fg" data-drawer-open="AddAddress" aria-controls="AddAddress" aria-expanded="false">
+        {% render 'icon', name: 'plus', class: 'size-6' %} {{ 'customer.addresses.add' | t }}
+      </button>
+    </div>
+    {%- if paginate.pages > 1 -%}<div class="mt-6">{{ paginate | default_pagination }}</div>{%- endif -%}
+  {%- endpaginate -%}
+  <div id="AddAddress" class="fixed inset-0 z-[80]" data-drawer role="dialog" aria-modal="true" aria-label="{{ 'customer.addresses.add' | t }}">
+    <div class="absolute inset-0 bg-black/60" data-drawer-close></div>
+    <div class="absolute inset-y-0 end-0 flex w-[min(100vw,520px)] flex-col overflow-y-auto bg-bg p-7" data-drawer-panel data-drawer-side="end">
+      <div class="mb-5 flex items-center justify-between"><h2 class="text-2xl font-black uppercase">{{ 'customer.addresses.add' | t }}</h2><button type="button" class="icon-btn" data-drawer-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close' %}</button></div>
+      {%- form 'customer_address', customer.new_address -%}
+        {% render 'address-form', form: form, id: 'new' %}
+        <button class="btn-accent mt-5">{{ 'customer.addresses.add' | t }}</button>
+      {%- endform -%}
+    </div>
+  </div>
+  <a href="{{ routes.account_url }}" class="btn-ghost mt-8">{% render 'icon', name: 'arrow-left', class: 'size-4', flip: true %} {{ 'customer.orders.back' | t }}</a>
+</section>
+
+{% schema %}
+{ "name": "Addresses", "class": "v-main-addresses", "settings": [], "enabled_on": { "templates": ["customers/addresses"] } }
+{% endschema %}
