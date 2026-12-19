@@ -1,0 +1,129 @@
+{%- assign s = section.settings -%}
+<section class="v-ugc section-y">
+  <div class="container-x">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
+      <div class="max-w-2xl">
+        <h2 class="h-section" data-split>{{ s.heading }}</h2>
+        {%- if s.text != blank -%}<p class="mt-4 text-lg text-muted" data-reveal>{{ s.text }}</p>{%- endif -%}
+      </div>
+      {%- if s.button != blank -%}
+        <a href="{{ s.link | default: '#' }}" class="btn-ghost gap-2" data-magnetic>
+          {% render 'icon', name: 'instagram', class: 'size-5' %}{{ s.button }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%}
+      Bento grid. Every group of 6 photos repeats the same pattern: a large square, two small,
+      a tall one and a wide one; the "tag us" card sits after the third photo. grid-flow-dense fills gaps.
+    {%- endcomment -%}
+    <ul class="grid grid-flow-dense auto-rows-[44vw] grid-cols-2 gap-3 md:auto-rows-[clamp(150px,19vw,290px)] md:grid-cols-4 md:gap-4" role="list" data-reveal data-reveal-stagger>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign spot = forloop.index0 | modulo: 6
+          case spot
+            when 0
+              assign span = 'col-span-2 row-span-2'
+            when 3
+              assign span = 'row-span-2'
+            when 4
+              assign span = 'col-span-2'
+            else
+              assign span = ''
+          endcase
+          assign href = b.link
+          if href == blank and b.product != blank
+            assign href = b.product.url
+          endif
+        -%}
+
+        <li class="{{ span }}" {{ block.shopify_attributes }}>
+          {%- if href != blank -%}<a href="{{ href }}" class="group relative block size-full overflow-hidden rounded-card bg-surface">
+          {%- else -%}<div class="group relative size-full overflow-hidden rounded-card bg-surface">{%- endif -%}
+            {%- if b.image != blank -%}
+              {%- if spot == 0 -%}{%- assign sizes = '(min-width: 768px) 50vw, 100vw' -%}{%- else -%}{%- assign sizes = '(min-width: 768px) 25vw, 50vw' -%}{%- endif -%}
+              {{ b.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: sizes, widths: '360, 600, 900, 1200', class: 'absolute inset-0 size-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]' }}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+            {%- endif -%}
+
+            <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100"></span>
+
+            {%- if b.handle != blank -%}
+              <span class="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md md:start-4 md:top-4">
+                {% render 'icon', name: 'instagram', class: 'size-3.5' %}{{ b.handle }}
+              </span>
+            {%- endif -%}
+
+            {%- if b.product != blank -%}
+              <span class="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/95 p-2 pe-3 text-black shadow-lg transition duration-500 md:inset-x-4 md:bottom-4 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100">
+                {%- if b.product.featured_media -%}
+                  {{ b.product.featured_media | image_url: width: 120 | image_tag: loading: 'lazy', width: 40, height: 40, alt: '', class: 'size-10 shrink-0 rounded-xl object-cover' }}
+                {%- endif -%}
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-xs font-bold">{{ b.product.title }}</span>
+                  <span class="block text-xs text-black/60">{{ b.product.price | money }}</span>
+                </span>
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-black text-accent">
+                  {% render 'icon', name: 'arrow-up-right', class: 'size-4 rtl-flip' %}
+                </span>
+              </span>
+            {%- endif -%}
+          {%- if href != blank -%}</a>{%- else -%}</div>{%- endif -%}
+        </li>
+
+        {%- if forloop.index == 3 and s.cta_heading != blank -%}
+          <li>
+            <a href="{{ s.link | default: '#' }}" class="group relative flex size-full flex-col justify-between overflow-hidden rounded-card bg-accent p-4 text-black md:p-6">
+              <span class="pointer-events-none absolute -end-10 -top-10 size-40 rounded-full bg-black/10 transition-transform duration-700 group-hover:scale-150"></span>
+              {% render 'icon', name: 'instagram', class: 'relative size-7 md:size-8' %}
+              <span class="relative">
+                <span class="block font-heading text-[clamp(20px,2.4vw,34px)] leading-[0.95] font-black uppercase">{{ s.cta_heading }}</span>
+                {%- if s.cta_text != blank -%}<span class="mt-2 block text-xs font-medium text-black/70 md:text-sm">{{ s.cta_text }}</span>{%- endif -%}
+              </span>
+              <span class="absolute end-4 bottom-4 flex size-9 items-center justify-center rounded-full bg-black text-accent transition-transform duration-500 group-hover:-rotate-45 md:end-6 md:bottom-6 md:size-11">
+                {% render 'icon', name: 'arrow-right', class: 'size-4 rtl-flip' %}
+              </span>
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Photo gallery",
+  "class": "v-ugc-gallery",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "#VoltCrew" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Tag us to be featured." },
+    { "type": "text", "id": "button", "label": "Button label", "default": "Follow us" },
+    { "type": "url", "id": "link", "label": "Button link" },
+    { "type": "header", "content": "Tag card" },
+    { "type": "text", "id": "cta_heading", "label": "Heading", "default": "Tag @volt", "info": "Shown after the third photo. Leave empty to hide." },
+    { "type": "text", "id": "cta_text", "label": "Text", "default": "Wear it your way. Best fits get featured here." }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "handle", "label": "Credit", "info": "For example @name. Only post photos you have permission to use." },
+        { "type": "product", "id": "product", "label": "Product in photo" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Defaults to the product." }
+      ]
+    }
+  ],
+  "max_blocks": 18,
+  "presets": [
+    {
+      "name": "Photo gallery",
+      "blocks": [{ "type": "photo" }, { "type": "photo" }, { "type": "photo" }, { "type": "photo" }, { "type": "photo" }, { "type": "photo" }]
+    }
+  ]
+}
+{% endschema %}

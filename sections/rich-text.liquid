@@ -1,0 +1,23 @@
+{%- assign s = section.settings -%}
+<section class="container-x section-y">
+  <div class="mx-auto max-w-6xl {% if s.center %}text-center{% endif %}">
+    {%- if s.eyebrow != blank -%}<p class="eyebrow mb-5 text-accent">{{ s.eyebrow }}</p>{%- endif -%}
+    <div class="font-heading text-[clamp(32px,5.4vw,80px)] leading-[1.02] font-bold tracking-tight [&_strong]:text-accent" data-scrub>{{ s.text }}</div>
+    {%- if s.button != blank -%}<a href="{{ s.link }}" class="btn-ghost mt-8">{{ s.button }}</a>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Big statement",
+  "class": "v-rich-text",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small heading", "default": "Why we exist" },
+    { "type": "richtext", "id": "text", "label": "Text", "info": "Bold words use the accent color.", "default": "<p>We make gear for people who <strong>keep moving</strong>, in any weather.</p>" },
+    { "type": "checkbox", "id": "center", "label": "Center text", "default": false },
+    { "type": "text", "id": "button", "label": "Button label" },
+    { "type": "url", "id": "link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Big statement" }]
+}
+{% endschema %}

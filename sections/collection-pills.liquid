@@ -1,0 +1,27 @@
+<nav class="container-x pt-4" aria-label="{{ section.settings.label | escape }}">
+  <ul class="flex gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap" role="list">
+    {%- if section.settings.menu != blank -%}
+      {%- for link in section.settings.menu.links -%}
+        <li class="shrink-0">
+          <a href="{{ link.url }}" class="chip {% if forloop.first %}border-fg bg-fg font-medium text-bg{% endif %}">{{ link.title }}</a>
+        </li>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for collection in collections limit: 8 -%}
+        <li class="shrink-0"><a href="{{ collection.url }}" class="chip">{{ collection.title }}</a></li>
+      {%- endfor -%}
+    {%- endif -%}
+  </ul>
+</nav>
+
+{% schema %}
+{
+  "name": "Collection pills",
+  "class": "v-collection-pills",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "info": "Leave empty to show your first 8 collections." },
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Categories" }
+  ],
+  "presets": [{ "name": "Collection pills" }]
+}
+{% endschema %}

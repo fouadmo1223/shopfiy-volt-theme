@@ -1,0 +1,165 @@
+{%- liquid
+  assign s = section.settings
+  assign total = section.blocks.size
+  if total >= 4
+    assign row_count = 2
+  else
+    assign row_count = 1
+  endif
+-%}
+
+<section class="v-reviews section-y overflow-hidden">
+  <div class="container-x mb-10 grid items-end gap-8 md:mb-14 lg:grid-cols-[1fr_auto]">
+    <div>
+      {%- if s.eyebrow != blank -%}
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-bold tracking-[0.14em] uppercase" data-reveal>
+          <span class="size-1.5 rounded-full bg-accent"></span>{{ s.eyebrow }}
+        </p>
+      {%- endif -%}
+      <h2 class="h-section max-w-3xl" data-split>{{ s.heading }}</h2>
+    </div>
+
+    {%- if s.score != blank -%}
+      <div class="flex items-center gap-5 rounded-card border border-line bg-surface px-6 py-5" data-reveal>
+        <span class="font-heading text-[clamp(52px,6vw,76px)] leading-none font-black">{{ s.score }}</span>
+        <span class="flex flex-col gap-2">
+          <span class="flex gap-1 text-accent" aria-hidden="true">
+            {%- for i in (1..5) -%}{% render 'icon', name: 'star', class: 'size-4' %}{%- endfor -%}
+          </span>
+          {%- if s.score_text != blank -%}<span class="text-sm text-muted">{{ s.score_text }}</span>{%- endif -%}
+        </span>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- for row in (1..row_count) -%}
+    {%- liquid
+      # Row 1 takes the odd reviews, row 2 the even ones (one row when there are few)
+      assign row_size = 0
+      for block in section.blocks
+        assign mod = forloop.index0 | modulo: row_count
+        assign want = row | minus: 1
+        if mod == want
+          assign row_size = row_size | plus: 1
+        endif
+      endfor
+      # Repeat the cards so each half of the loop is wider than the screen
+      assign reps = 6 | divided_by: row_size | plus: 1
+      assign per_half = row_size | times: reps
+      assign duration = per_half | times: s.speed
+    -%}
+    <div
+      class="v-marquee v-reviews__row {% unless forloop.first %}mt-4{% endunless %} [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]"
+      style="--v-marquee-speed: {{ duration }}s"
+    >
+      <div class="v-marquee-track flex w-max {% if row == 2 %}[animation-direction:reverse]{% endif %}">
+        {%- for half in (1..2) -%}
+          <ul class="flex shrink-0 gap-4 pe-4" role="list" {% if half == 2 %}aria-hidden="true"{% endif %}>
+            {%- for rep in (1..reps) -%}
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  assign mod = forloop.index0 | modulo: row_count
+                  assign want = row | minus: 1
+                  if mod != want
+                    continue
+                  endif
+                  assign b = block.settings
+                  assign visible = false
+                  if half == 1 and rep == 1
+                    assign visible = true
+                  endif
+                  assign parts = b.author | strip | split: ' '
+                -%}
+                <li class="flex w-[min(84vw,400px)]" {% if visible %}{{ block.shopify_attributes }}{% elsif half == 1 %}aria-hidden="true"{% endif %}>
+                  <figure class="flex w-full flex-col gap-5 rounded-card border border-line bg-surface p-6 transition-colors duration-300 hover:border-accent/60 md:p-7">
+                    <div class="flex items-start justify-between gap-4">
+                      <span class="flex gap-1 text-accent" role="img" aria-label="{{ 'general.rating' | t: rating: b.rating }}">
+                        {%- for i in (1..5) -%}
+                          {%- if i <= b.rating -%}
+                            {% render 'icon', name: 'star', class: 'size-4' %}
+                          {%- else -%}
+                            {% render 'icon', name: 'star', class: 'size-4 opacity-25' %}
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </span>
+                      <span class="font-heading text-6xl leading-[0.6] text-accent/80" aria-hidden="true">“</span>
+                    </div>
+
+                    {%- if b.title != blank -%}
+                      <p class="font-heading text-xl leading-tight font-black uppercase">{{ b.title }}</p>
+                    {%- endif -%}
+                    <blockquote class="text-[15px] leading-relaxed text-muted">{{ b.quote }}</blockquote>
+
+                    <figcaption class="mt-auto flex items-center gap-3 border-t border-line pt-5">
+                      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-black text-black uppercase" aria-hidden="true">
+                        {{- parts.first | slice: 0 -}}{%- if parts.size > 1 -%}{{- parts.last | slice: 0 -}}{%- endif -%}
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block truncate font-bold">{{ b.author }}</span>
+                        <span class="flex items-center gap-1 text-xs text-muted">
+                          {% render 'icon', name: 'check', class: 'size-3.5 text-accent' %}
+                          {{- 'general.verified_buyer' | t -}}
+                          {%- if b.location != blank %} · {{ b.location }}{% endif -%}
+                        </span>
+                      </span>
+                      {%- if b.product_ref != blank -%}
+                        {%- assign p = b.product_ref -%}
+                        <a
+                          href="{{ p.url }}"
+                          class="group ms-auto flex shrink-0 items-center gap-2 rounded-full bg-surface-2 py-1 ps-1 pe-3 text-xs font-bold transition hover:bg-accent hover:text-black"
+                          {% unless visible %}tabindex="-1"{% endunless %}
+                          title="{{ p.title | escape }}"
+                        >
+                          {%- if p.featured_media -%}
+                            {{ p.featured_media | image_url: width: 96 | image_tag: loading: 'lazy', width: 32, height: 32, alt: '', class: 'size-8 rounded-full object-cover' }}
+                          {%- endif -%}
+                          <span class="max-w-[7.5rem] truncate">{{ p.title }}</span>
+                        </a>
+                      {%- endif -%}
+                    </figcaption>
+                  </figure>
+                </li>
+              {%- endfor -%}
+            {%- endfor -%}
+          </ul>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "Customer reviews",
+  "class": "v-testimonials",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Label", "default": "Reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What people say" },
+    { "type": "text", "id": "score", "label": "Average rating", "info": "For example 4.9. Leave empty to hide the rating box." },
+    { "type": "text", "id": "score_text", "label": "Rating text", "info": "For example: Based on 1,000 reviews" },
+    { "type": "range", "id": "speed", "label": "Scroll speed (seconds per card)", "min": 3, "max": 15, "step": 1, "default": 8 },
+    { "type": "paragraph", "content": "Only use real reviews from real customers. Rows pause when hovered." }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "quote", "label": "Review", "default": "[CUSTOMER REVIEW]" },
+        { "type": "text", "id": "author", "label": "Customer name", "default": "[CUSTOMER NAME]" },
+        { "type": "text", "id": "location", "label": "City" },
+        { "type": "product", "id": "product_ref", "label": "Product bought" }
+      ]
+    }
+  ],
+  "max_blocks": 16,
+  "presets": [
+    {
+      "name": "Customer reviews",
+      "blocks": [{ "type": "review" }, { "type": "review" }, { "type": "review" }, { "type": "review" }, { "type": "review" }, { "type": "review" }]
+    }
+  ]
+}
+{% endschema %}

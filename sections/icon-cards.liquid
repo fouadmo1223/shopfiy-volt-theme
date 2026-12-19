@@ -1,0 +1,82 @@
+{%- assign s = section.settings -%}
+<section class="container-x section-y">
+  {%- if s.heading != blank -%}
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <h2 class="h-section" data-split>{{ s.heading }}</h2>
+      {%- if s.text != blank -%}<p class="max-w-md text-muted">{{ s.text }}</p>{%- endif -%}
+    </div>
+  {%- endif -%}
+  <ul class="grid gap-4 sm:grid-cols-2 {% case section.blocks.size %}{% when 3 %}lg:grid-cols-3{% when 2 %}lg:grid-cols-2{% when 1 %}lg:grid-cols-1{% else %}lg:grid-cols-4{% endcase %}" role="list" data-reveal data-reveal-stagger>
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <li class="card relative flex flex-col gap-4 p-7 {% if b.highlight %}bg-accent text-on-accent{% endif %}" {{ block.shopify_attributes }}>
+        {%- if b.icon != 'none' -%}
+          <span class="{% unless b.highlight %}text-accent{% endunless %}">{% render 'icon', name: b.icon, class: 'size-8' %}</span>
+        {%- endif -%}
+        {%- if b.number != blank -%}<span class="font-heading text-5xl font-black">{{ b.number }}</span>{%- endif -%}
+        <h3 class="text-xl font-black uppercase">{{ b.title }}</h3>
+        {%- if b.text != blank -%}<div class="rte text-[15px] leading-relaxed {% unless b.highlight %}text-muted{% endunless %}">{{ b.text }}</div>{%- endif -%}
+        {%- if b.link != blank -%}
+          <a href="{{ b.link }}" class="mt-auto inline-flex items-center gap-2 font-bold after:absolute after:inset-0">{%- if b.link_label != blank -%}{{ b.link_label }}{%- else -%}{{ 'general.learn_more' | t }}{%- endif -%} {% render 'icon', name: 'arrow-right', class: 'size-4', flip: true %}</a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "Icon cards",
+  "class": "v-icon-cards",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Built for bad weather" },
+    { "type": "text", "id": "text", "label": "Text" }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "drop", "label": "Drop" },
+            { "value": "wind", "label": "Wind" },
+            { "value": "sun", "label": "Sun" },
+            { "value": "bag", "label": "Bag" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "bolt", "label": "Bolt" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "return", "label": "Return" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "star", "label": "Star" }
+          ],
+          "default": "bolt"
+        },
+        { "type": "text", "id": "number", "label": "Big number or year" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Card title" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Short description.</p>" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "text", "id": "link_label", "label": "Link label" },
+        { "type": "checkbox", "id": "highlight", "label": "Accent color card", "default": false }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Icon cards",
+      "blocks": [
+        { "type": "card", "settings": { "icon": "drop", "title": "Waterproof", "text": "<p>Taped seams keep the rain out.</p>" } },
+        { "type": "card", "settings": { "icon": "wind", "title": "Breathable", "text": "<p>Vents let the heat out.</p>" } },
+        { "type": "card", "settings": { "icon": "sun", "title": "Reflective", "text": "<p>Be seen on night rides.</p>" } },
+        { "type": "card", "settings": { "icon": "bag", "title": "Packable", "text": "<p>Folds into its own pocket.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

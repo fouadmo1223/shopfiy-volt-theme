@@ -1,0 +1,47 @@
+<section class="container-x section-y">
+  {%- if section.settings.heading != blank -%}
+    <h2 class="eyebrow mb-6 text-center text-muted">{{ section.settings.heading }}</h2>
+  {%- endif -%}
+  <ul class="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-line sm:grid-cols-3 lg:grid-cols-6" role="list" data-reveal="fade">
+    {%- for block in section.blocks -%}
+      <li class="flex min-h-28 items-center justify-center bg-bg p-6" {{ block.shopify_attributes }}>
+        {%- capture logo -%}
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 320 | image_tag: loading: 'lazy', class: 'max-h-10 w-auto opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0', alt: block.settings.name }}
+          {%- else -%}
+            <span class="font-heading text-lg font-black text-muted uppercase">{{ block.settings.name }}</span>
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- if block.settings.link != blank -%}<a href="{{ block.settings.link }}">{{ logo }}</a>{%- else -%}{{ logo }}{%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "Logo list",
+  "class": "v-logo-list",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "As featured in" }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Logo" },
+        { "type": "text", "id": "name", "label": "Name", "default": "[PUBLICATION]" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Logo list",
+      "blocks": [{ "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }]
+    }
+  ]
+}
+{% endschema %}

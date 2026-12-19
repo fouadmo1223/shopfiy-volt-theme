@@ -1,0 +1,61 @@
+<section class="container-x pt-4" aria-label="{{ section.settings.label | escape }}">
+  <ul class="grid gap-px overflow-hidden rounded-card bg-line sm:grid-cols-2 lg:grid-cols-4" role="list" data-reveal="fade">
+    {%- for block in section.blocks -%}
+      <li class="flex items-center gap-3.5 bg-surface px-6 py-5" {{ block.shopify_attributes }}>
+        <span class="text-accent">{% render 'icon', name: block.settings.icon, class: 'size-7' %}</span>
+        <div>
+          <p class="text-[15px] font-bold">{{ block.settings.title }}</p>
+          {%- if block.settings.text != blank -%}<p class="text-[13px] text-muted">{{ block.settings.text }}</p>{%- endif -%}
+        </div>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "Trust bar",
+  "class": "v-trust-bar",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Store benefits" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Truck" },
+            { "value": "return", "label": "Return" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "star", "label": "Star" },
+            { "value": "bolt", "label": "Bolt" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free shipping" },
+        { "type": "text", "id": "text", "label": "Text", "default": "On orders over $100" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Trust bar",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "truck", "title": "Free shipping", "text": "On orders over $100" } },
+        { "type": "item", "settings": { "icon": "return", "title": "Easy returns", "text": "30 days, no questions" } },
+        { "type": "item", "settings": { "icon": "lock", "title": "Secure checkout", "text": "All major payment methods" } },
+        { "type": "item", "settings": { "icon": "chat", "title": "Real support", "text": "Chat with our team" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

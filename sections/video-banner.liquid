@@ -1,0 +1,56 @@
+{%- assign s = section.settings -%}
+<section class="relative h-[220vh]" data-expand>
+  <div class="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-surface" data-expand-media data-video>
+      <div class="absolute inset-0" data-video-media hidden></div>
+      <div class="absolute inset-0" data-video-cover>
+        {%- if s.cover != blank -%}
+          {{ s.cover | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '750, 1200, 1600, 2400', class: 'absolute inset-0 size-full object-cover' }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+        {%- endif -%}
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20"></div>
+        {%- if s.video != blank or s.video_url != blank -%}
+          <button type="button" class="absolute top-1/2 start-1/2 z-10 flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_0_0_14px_rgba(255,255,255,0.08)] transition duration-500 hover:scale-110 rtl:translate-x-1/2" data-video-play data-magnetic aria-label="{{ 'general.play_video' | t }}">
+            {% render 'icon', name: 'play', class: 'size-10' %}
+          </button>
+        {%- endif -%}
+      </div>
+      <template>
+        {%- if s.video != blank -%}
+          {{ s.video | video_tag: autoplay: true, controls: true, playsinline: true, class: 'absolute inset-0 size-full object-cover' }}
+        {%- elsif s.video_url != blank -%}
+          {%- if s.video_url.type == 'youtube' -%}
+            <iframe src="https://www.youtube.com/embed/{{ s.video_url.id }}?autoplay=1&rel=0" class="absolute inset-0 size-full" allow="autoplay; encrypted-media; fullscreen" title="{{ s.heading | escape }}"></iframe>
+          {%- else -%}
+            <iframe src="https://player.vimeo.com/video/{{ s.video_url.id }}?autoplay=1" class="absolute inset-0 size-full" allow="autoplay; fullscreen" title="{{ s.heading | escape }}"></iframe>
+          {%- endif -%}
+        {%- endif -%}
+      </template>
+    </div>
+    <div class="pointer-events-none container-x absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-6 pb-[clamp(28px,6vw,72px)] text-white" data-expand-copy>
+      <div>
+        <p class="eyebrow mb-4 text-accent">{{ s.eyebrow }}</p>
+        <h2 class="h-display text-[clamp(56px,12vw,200px)]">{{ s.heading }}</h2>
+      </div>
+      {%- if s.text != blank -%}<p class="max-w-sm text-lg text-white/80">{{ s.text }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Expanding video",
+  "class": "v-video-banner",
+  "settings": [
+    { "type": "paragraph", "content": "The video starts as a framed card and grows to full screen as you scroll." },
+    { "type": "video", "id": "video", "label": "Video (uploaded)" },
+    { "type": "video_url", "id": "video_url", "label": "Or YouTube / Vimeo link", "accept": ["youtube", "vimeo"] },
+    { "type": "image_picker", "id": "cover", "label": "Cover image" },
+    { "type": "text", "id": "eyebrow", "label": "Small heading", "default": "The film" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Night shift" },
+    { "type": "text", "id": "text", "label": "Text", "default": "One night, one city, one jacket." }
+  ],
+  "presets": [{ "name": "Expanding video" }]
+}
+{% endschema %}

@@ -1,0 +1,58 @@
+{%- assign s = section.settings -%}
+<section class="container-x section-y">
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-sheet>
+    <div class="flex min-h-[420px] flex-col justify-between gap-6 rounded-card bg-accent p-[clamp(28px,4vw,40px)] text-on-accent">
+      <p class="eyebrow">{{ s.eyebrow }}</p>
+      <h2 class="h-display text-[clamp(34px,3.4vw,50px)] [overflow-wrap:anywhere]" data-split>{{ s.heading | newline_to_br }}</h2>
+      {%- if s.link_label != blank -%}
+        <a href="{{ s.link }}" class="inline-flex items-center gap-2 font-bold">{{ s.link_label }} {% render 'icon', name: 'arrow-right', flip: true %}</a>
+      {%- endif -%}
+    </div>
+    <div class="relative min-h-[420px] overflow-hidden rounded-card bg-surface">
+      <div class="absolute -inset-y-[15%] inset-x-0" data-parallax="0.12">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 100vw', widths: '400, 800, 1200', class: 'absolute inset-0 size-full object-cover' }}
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+      {%- endif -%}
+      </div>
+    </div>
+    <div
+      class="flex min-h-[420px] flex-col justify-between gap-6 rounded-card bg-surface p-[clamp(28px,4vw,40px)] md:col-span-2 lg:col-span-1"
+      {% if s.end_date != blank %}data-countdown="{{ s.end_date | escape }}"{% endif %}
+    >
+      <p class="eyebrow text-muted">{{ s.countdown_label }}</p>
+      <div class="flex flex-wrap gap-3">
+        <div class="min-w-[72px] rounded-2xl bg-surface-2 p-4 text-center"><div class="font-heading text-4xl font-black tabular-nums" data-days>00</div><div class="text-xs text-muted uppercase">{{ 'general.countdown.days' | t }}</div></div>
+        <div class="min-w-[72px] rounded-2xl bg-surface-2 p-4 text-center"><div class="font-heading text-4xl font-black tabular-nums" data-hours>00</div><div class="text-xs text-muted uppercase">{{ 'general.countdown.hours' | t }}</div></div>
+        <div class="min-w-[72px] rounded-2xl bg-surface-2 p-4 text-center"><div class="font-heading text-4xl font-black tabular-nums" data-minutes>00</div><div class="text-xs text-muted uppercase">{{ 'general.countdown.minutes' | t }}</div></div>
+        <div class="min-w-[72px] rounded-2xl bg-surface-2 p-4 text-center"><div class="font-heading text-4xl font-black tabular-nums" data-seconds>00</div><div class="text-xs text-muted uppercase">{{ 'general.countdown.seconds' | t }}</div></div>
+      </div>
+      {%- if s.countdown_link_label != blank -%}
+        <a href="{{ s.countdown_link }}" class="inline-flex items-center gap-2 font-medium">{{ s.countdown_link_label }} {% render 'icon', name: 'arrow-right', flip: true %}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Promo grid + countdown",
+  "class": "v-promo-bento",
+  "settings": [
+    { "type": "header", "content": "Feature card" },
+    { "type": "text", "id": "eyebrow", "label": "Small heading", "default": "Built for the city" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Waterproof.\nPackable.\nReflective." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Explore the tech" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "header", "content": "Countdown" },
+    { "type": "text", "id": "countdown_label", "label": "Label", "default": "Next drop" },
+    { "type": "text", "id": "end_date", "label": "End date and time", "info": "Format: 2027-03-01T18:00:00Z", "default": "2027-03-01T18:00:00Z" },
+    { "type": "text", "id": "countdown_link_label", "label": "Link label", "default": "Get notified" },
+    { "type": "url", "id": "countdown_link", "label": "Link" }
+  ],
+  "presets": [{ "name": "Promo grid + countdown" }]
+}
+{% endschema %}

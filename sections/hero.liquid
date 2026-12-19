@@ -1,0 +1,98 @@
+{%- liquid
+  assign s = section.settings
+  assign floats = 'image_2,image_3,image_4,image_5' | split: ','
+-%}
+<section class="relative isolate overflow-hidden" data-parallax-scope="exit">
+  <div class="container-x relative flex min-h-[calc(100svh-120px)] flex-col items-center justify-center py-[clamp(48px,8vw,96px)] text-center">
+
+    {%- comment -%} Main backdrop: video or image, very dark so the type stays readable {%- endcomment -%}
+    <div class="absolute inset-x-[clamp(16px,4vw,32px)] inset-y-3 -z-10 overflow-hidden rounded-card bg-surface" data-clip>
+      <div class="absolute -inset-y-[12%] inset-x-0" data-parallax="0.18">
+        {%- if s.video != blank -%}
+          {{ s.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: 'size-full object-cover', image_size: '1600x' }}
+        {%- elsif s.image != blank -%}
+          {{ s.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1100, 1500, 1900, 2400', class: 'size-full object-cover' }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'size-full fill-muted/15' }}
+        {%- endif -%}
+      </div>
+      <div class="absolute inset-0 bg-black" style="opacity: {{ s.overlay | divided_by: 100.0 | times: 0.75 }}"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,transparent,rgba(0,0,0,0.7))]"></div>
+    </div>
+
+    {%- comment -%} Floating product shots, each drifting at its own speed {%- endcomment -%}
+    {%- for key in floats -%}
+      {%- assign img = s[key] -%}
+      {%- case forloop.index -%}
+        {%- when 1 -%}{%- assign pos = 'top-[9%] start-[6%] w-[clamp(110px,15vw,230px)] aspect-[3/4] rotate-[-6deg]' -%}{%- assign speed = '-260' -%}
+        {%- when 2 -%}{%- assign pos = 'bottom-[10%] start-[12%] w-[clamp(90px,11vw,170px)] aspect-square rotate-[5deg] hidden sm:block' -%}{%- assign speed = '-140' -%}
+        {%- when 3 -%}{%- assign pos = 'top-[12%] end-[7%] w-[clamp(100px,13vw,200px)] aspect-square rotate-[7deg]' -%}{%- assign speed = '-360' -%}
+        {%- when 4 -%}{%- assign pos = 'bottom-[8%] end-[10%] w-[clamp(120px,16vw,250px)] aspect-[3/4] rotate-[-4deg] hidden sm:block' -%}{%- assign speed = '-200' -%}
+      {%- endcase -%}
+      <div class="pointer-events-none absolute -z-[1] {{ pos }}" data-parallax="{{ speed }}" data-parallax-unit="px" aria-hidden="true">
+        <div class="relative size-full overflow-hidden rounded-[calc(var(--v-radius)*0.7)] bg-surface-2 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10" data-reveal="scale">
+          {%- if img != blank -%}
+            {{ img | image_url: width: 600 | image_tag: loading: 'eager', sizes: '250px', widths: '300, 600', class: 'absolute inset-0 size-full object-cover', alt: '' }}
+          {%- else -%}
+            {%- capture ph -%}product-{{ forloop.index }}{%- endcapture -%}
+            {{ ph | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/25' }}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+
+    <div class="relative flex flex-col items-center gap-7" data-hero-exit>
+      {%- if s.eyebrow != blank -%}
+        <p class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-[13px] font-bold tracking-[0.12em] text-white uppercase backdrop-blur" data-reveal>
+          <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-accent opacity-75"></span><span class="relative size-2 rounded-full bg-accent"></span></span>
+          {{ s.eyebrow }}
+        </p>
+      {%- endif -%}
+      <h2 class="h-display max-w-[14ch] text-[clamp(64px,13vw,220px)] text-white" data-split>
+        {{- s.heading | newline_to_br -}}<span class="text-accent">.</span>
+      </h2>
+      {%- if s.text != blank -%}<p class="max-w-md text-[17px] leading-relaxed text-white/75" data-reveal>{{ s.text }}</p>{%- endif -%}
+      <div class="flex flex-wrap justify-center gap-3" data-reveal data-reveal-stagger>
+        {%- if s.button_1 != blank -%}
+          <a href="{{ s.link_1 | default: routes.all_products_collection_url }}" class="btn-accent min-h-14 px-8" data-magnetic>{{ s.button_1 }} {% render 'icon', name: 'arrow-right', class: 'size-4', flip: true %}</a>
+        {%- endif -%}
+        {%- if s.button_2 != blank -%}
+          <a href="{{ s.link_2 }}" class="btn-outline min-h-14 px-8 text-white backdrop-blur" data-magnetic>{{ s.button_2 }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="absolute bottom-7 start-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] tracking-[0.2em] text-white/50 uppercase md:flex rtl:translate-x-1/2" aria-hidden="true">
+      {{ s.scroll_label }}
+      <span class="relative h-10 w-px overflow-hidden bg-white/20"><span class="absolute inset-x-0 top-0 h-1/2 animate-[v-scroll-line_1.8s_ease-in-out_infinite] bg-accent"></span></span>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "class": "v-hero",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "video", "id": "video", "label": "Background video", "info": "Plays muted on loop. Replaces the image." },
+    { "type": "range", "id": "overlay", "label": "Dark overlay", "min": 0, "max": 100, "step": 10, "unit": "%", "default": 80 },
+    { "type": "header", "content": "Floating images" },
+    { "type": "paragraph", "content": "Up to four small images float around the heading and move at different speeds as you scroll." },
+    { "type": "image_picker", "id": "image_2", "label": "Top left" },
+    { "type": "image_picker", "id": "image_3", "label": "Bottom left" },
+    { "type": "image_picker", "id": "image_4", "label": "Top right" },
+    { "type": "image_picker", "id": "image_5", "label": "Bottom right" },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "eyebrow", "label": "Badge", "default": "Drop 04 is live" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Move\nlouder" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Drop 04: technical layers for the city. Limited run, no restocks." },
+    { "type": "text", "id": "button_1", "label": "First button label", "default": "Shop the drop" },
+    { "type": "url", "id": "link_1", "label": "First button link" },
+    { "type": "text", "id": "button_2", "label": "Second button label", "default": "Watch film" },
+    { "type": "url", "id": "link_2", "label": "Second button link" },
+    { "type": "text", "id": "scroll_label", "label": "Scroll hint", "default": "Scroll" }
+  ],
+  "presets": [{ "name": "Hero" }]
+}
+{% endschema %}

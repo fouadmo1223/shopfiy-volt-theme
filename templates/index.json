@@ -1,21 +1,625 @@
 {
   "sections": {
     "hero": {
-      "type": "hero-banner",
+      "type": "hero",
+      "settings": {
+        "image": "shopify://shop_images/urban-mens-fashion-on-young-adult.jpg",
+        "image_2": "shopify://shop_images/hotdog-pin-man-jean-jacket.jpg",
+        "image_3": "shopify://shop_images/tying-up-boot-laces.jpg",
+        "image_4": "shopify://shop_images/man-dressed-in-monochrome-by-white-wall.jpg",
+        "image_5": "shopify://shop_images/man-in-white-and-light-tan-outfit.jpg",
+        "link_1": "shopify://collections/new-in",
+        "link_2": "shopify://collections/all"
+      }
+    },
+    "trust": {
+      "type": "trust-bar",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Free shipping",
+            "text": "On orders over $100"
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "title": "Easy returns",
+            "text": "30 days, no questions"
+          }
+        },
+        "b3": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure checkout",
+            "text": "All major payment methods"
+          }
+        },
+        "b4": {
+          "type": "item",
+          "settings": {
+            "icon": "chat",
+            "title": "Real support",
+            "text": "Chat with our team"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "pills": {
+      "type": "collection-pills",
       "settings": {}
     },
-    "featured": {
-      "type": "featured-products",
-      "settings": {}
+    "tiles": {
+      "type": "collection-tiles",
+      "settings": {
+        "text": "Three lines, one idea: gear that keeps up with the city."
+      },
+      "blocks": {
+        "b1": {
+          "type": "tile",
+          "settings": {
+            "title": "Men",
+            "text": "Shells, layers and pants cut for riding and walking all day.",
+            "collection": "men",
+            "image": "shopify://shop_images/man-poses-in-light-colored-overcoat.jpg"
+          }
+        },
+        "b2": {
+          "type": "tile",
+          "settings": {
+            "title": "Essentials",
+            "text": "Everyday tees, henleys and sets you reach for first.",
+            "collection": "essentials",
+            "image": "shopify://shop_images/man-in-white-and-light-tan-outfit.jpg"
+          }
+        },
+        "b3": {
+          "type": "tile",
+          "settings": {
+            "title": "Footwear",
+            "text": "Grippy soles and waterproof uppers for wet streets.",
+            "collection": "footwear",
+            "image": "shopify://shop_images/sneakers-in-front-of-red-wall.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ]
     },
-    "main": {
-      "type": "hello-world",
+    "trending": {
+      "type": "product-slider",
+      "settings": {
+        "heading": "Trending now",
+        "collection": "best-sellers"
+      }
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "text",
+          "settings": {
+            "text": "Limited run"
+          }
+        },
+        "b2": {
+          "type": "text",
+          "settings": {
+            "text": "No restocks"
+          }
+        },
+        "b3": {
+          "type": "text",
+          "settings": {
+            "text": "Drop 04"
+          }
+        },
+        "b4": {
+          "type": "text",
+          "settings": {
+            "text": "Built for the city"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "tabs": {
+      "type": "collection-tabs",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "tab",
+          "settings": {
+            "title": "New in",
+            "collection": "new-in"
+          }
+        },
+        "b2": {
+          "type": "tab",
+          "settings": {
+            "title": "Best sellers",
+            "collection": "best-sellers"
+          }
+        },
+        "b3": {
+          "type": "tab",
+          "settings": {
+            "title": "Sale",
+            "collection": "sale"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    "spotlight": {
+      "type": "product-spotlight",
+      "settings": {
+        "product": "urban-shell-jacket"
+      }
+    },
+    "bento": {
+      "type": "promo-bento",
+      "settings": {
+        "image": "shopify://shop_images/young-man-in-bright-fashion.jpg",
+        "link": "shopify://collections/new-in",
+        "countdown_link": "shopify://collections/sale"
+      }
+    },
+    "look": {
+      "type": "shop-the-look",
+      "settings": {
+        "image": "shopify://shop_images/mens-fashion-stonewash-jeans-and-boots.jpg"
+      },
+      "blocks": {
+        "b1": {
+          "type": "hotspot",
+          "settings": {
+            "top": 26,
+            "left": 44,
+            "product": "casual-urban-shirt"
+          }
+        },
+        "b2": {
+          "type": "hotspot",
+          "settings": {
+            "top": 58,
+            "left": 40,
+            "product": "stonewash-straight-denim"
+          }
+        },
+        "b3": {
+          "type": "hotspot",
+          "settings": {
+            "top": 86,
+            "left": 52,
+            "product": "trail-lace-boots"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    "video": {
+      "type": "video-banner",
+      "settings": {
+        "cover": "shopify://shop_images/fashionable-man-by-textured-wall.jpg"
+      }
+    },
+    "tech": {
+      "type": "icon-cards",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "card",
+          "settings": {
+            "icon": "drop",
+            "title": "Waterproof",
+            "text": "<p>Taped seams keep the rain out.</p>"
+          }
+        },
+        "b2": {
+          "type": "card",
+          "settings": {
+            "icon": "wind",
+            "title": "Breathable",
+            "text": "<p>Vents let the heat out.</p>"
+          }
+        },
+        "b3": {
+          "type": "card",
+          "settings": {
+            "icon": "sun",
+            "title": "Reflective",
+            "text": "<p>Be seen on night rides.</p>"
+          }
+        },
+        "b4": {
+          "type": "card",
+          "settings": {
+            "icon": "bag",
+            "title": "Packable",
+            "text": "<p>Folds into its own pocket.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "story": {
+      "type": "brand-story",
+      "settings": {
+        "image": "shopify://shop_images/casual-urban-menswear.jpg"
+      },
+      "blocks": {
+        "b1": {
+          "type": "stat",
+          "settings": {
+            "value": "[YEAR]",
+            "label": "Founded"
+          }
+        },
+        "b2": {
+          "type": "stat",
+          "settings": {
+            "value": "[NUMBER]",
+            "label": "Products"
+          }
+        },
+        "b3": {
+          "type": "stat",
+          "settings": {
+            "value": "[NUMBER]",
+            "label": "Countries"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    "collab": {
+      "type": "cta-banner",
+      "settings": {
+        "style": "dark",
+        "image": "shopify://shop_images/stylish-man-outdoors.jpg",
+        "link": "shopify://collections/best-sellers"
+      }
+    },
+    "reviews": {
+      "type": "testimonials",
+      "settings": {
+        "eyebrow": "Reviews",
+        "heading": "What people say",
+        "score": "4.9",
+        "score_text": "Based on 1,200+ reviews",
+        "speed": 8
+      },
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Fits like it was made for me",
+            "quote": "The jacket sits right on the shoulders and the denim softened up after a week. Already ordered a second colour.",
+            "author": "Omar K.",
+            "location": "Cairo",
+            "product_ref": "leather-moto-jacket"
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Heavy, soft, holds its shape",
+            "quote": "Washed it ten times and the collar still looks new. Easily the best tee I own now.",
+            "author": "Youssef A.",
+            "location": "Alexandria",
+            "product_ref": "cobalt-heavy-tee"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Delivery was crazy fast",
+            "quote": "Ordered on Sunday night, had it Tuesday morning. Packaging felt premium too.",
+            "author": "Karim S.",
+            "location": "Giza",
+            "product_ref": "comfort-combo-set"
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "rating": 4,
+            "title": "Size up if you like it loose",
+            "quote": "Great quality and the colour is exactly like the photos. I went one size up for a relaxed fit.",
+            "author": "Ahmed R.",
+            "location": "Mansoura",
+            "product_ref": "urban-everyday-fit"
+          }
+        },
+        "r5": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Comfortable from day one",
+            "quote": "No break-in time at all. I walk to work in them every day and my feet thank me.",
+            "author": "Mostafa H.",
+            "location": "Cairo",
+            "product_ref": "studio-blue-boots"
+          }
+        },
+        "r6": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Worth every pound",
+            "quote": "Lightweight, warm enough for evenings and the zip feels solid. Got compliments the first day.",
+            "author": "Hassan M.",
+            "location": "Tanta",
+            "product_ref": "neon-night-coat"
+          }
+        },
+        "r7": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "The 3-pack is a steal",
+            "quote": "Three everyday tees that actually fit well. Neutral colours that go with everything.",
+            "author": "Ali F.",
+            "location": "Cairo",
+            "product_ref": "essential-tee-pack"
+          }
+        },
+        "r8": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Easy returns, great support",
+            "quote": "Needed a different size and the exchange took two days. Will shop here again.",
+            "author": "Tarek N.",
+            "location": "Port Said",
+            "product_ref": "trail-lace-boots"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8"
+      ]
+    },
+    "press": {
+      "type": "logo-list",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "logo",
+          "settings": {}
+        },
+        "b2": {
+          "type": "logo",
+          "settings": {}
+        },
+        "b3": {
+          "type": "logo",
+          "settings": {}
+        },
+        "b4": {
+          "type": "logo",
+          "settings": {}
+        },
+        "b5": {
+          "type": "logo",
+          "settings": {}
+        },
+        "b6": {
+          "type": "logo",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6"
+      ]
+    },
+    "ugc": {
+      "type": "ugc-gallery",
+      "settings": {
+        "heading": "#VoltCrew",
+        "text": "Real fits from the crew. Tag us to be featured.",
+        "button": "Follow us",
+        "cta_heading": "Tag @volt",
+        "cta_text": "Wear it your way. Best fits get featured here."
+      },
+      "blocks": {
+        "b1": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/hotdog-pin-man-jean-jacket.jpg",
+            "handle": "#VoltCrew",
+            "product": "leather-moto-jacket"
+          }
+        },
+        "b2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/casual-urban-menswear.jpg",
+            "handle": "#VoltCrew",
+            "product": "casual-urban-shirt"
+          }
+        },
+        "b3": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/casual-mens-fashion.jpg",
+            "handle": "#VoltCrew",
+            "product": "denim-utility-overalls"
+          }
+        },
+        "b4": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/man-poses-in-light-colored-overcoat.jpg",
+            "handle": "#VoltCrew",
+            "product": "tan-city-overcoat"
+          }
+        },
+        "b5": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/sunglasses-making-a-splash.jpg",
+            "handle": "#VoltCrew",
+            "product": "shade-sunglasses"
+          }
+        },
+        "b6": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/man-holding-a-leather-bag-on-a-set-of-stairs.jpg",
+            "handle": "#VoltCrew",
+            "product": "leather-carry-bag"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6"
+      ]
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "question",
+          "settings": {
+            "question": "How long does shipping take?"
+          }
+        },
+        "b2": {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?"
+          }
+        },
+        "b3": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find my size?"
+          }
+        },
+        "b4": {
+          "type": "question",
+          "settings": {
+            "question": "Do you ship internationally?"
+          }
+        },
+        "b5": {
+          "type": "question",
+          "settings": {
+            "question": "How do I care for my jacket?"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ]
+    },
+    "stores": {
+      "type": "stores",
+      "settings": {},
+      "blocks": {
+        "b1": {
+          "type": "store",
+          "settings": {}
+        },
+        "b2": {
+          "type": "store",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2"
+      ]
+    },
+    "newsletter": {
+      "type": "newsletter",
       "settings": {}
     }
   },
   "order": [
     "hero",
-    "featured",
-    "main"
+    "trust",
+    "pills",
+    "tiles",
+    "trending",
+    "marquee",
+    "tabs",
+    "spotlight",
+    "bento",
+    "look",
+    "video",
+    "tech",
+    "story",
+    "collab",
+    "reviews",
+    "press",
+    "ugc",
+    "faq",
+    "stores",
+    "newsletter"
   ]
 }

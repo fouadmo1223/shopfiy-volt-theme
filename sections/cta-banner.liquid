@@ -1,0 +1,44 @@
+{%- assign s = section.settings -%}
+<section class="container-x section-y">
+  <div data-sheet class="relative overflow-hidden rounded-card {% if s.style == 'accent' %}bg-accent text-on-accent{% else %}bg-surface{% endif %}">
+    {%- if s.image != blank -%}
+      <div class="absolute -inset-y-[15%] inset-x-0" data-parallax="0.12">{{ s.image | image_url: width: 2000 | image_tag: loading: 'lazy', sizes: '100vw', widths: '750, 1200, 1600, 2000', class: 'size-full object-cover opacity-40' }}</div>
+    {%- endif -%}
+    <div class="relative flex min-h-[clamp(360px,50vh,520px)] flex-wrap items-end justify-between gap-8 p-[clamp(28px,6vw,72px)]">
+      <div class="max-w-3xl">
+        {%- if s.eyebrow != blank -%}<p class="eyebrow mb-4">{{ s.eyebrow }}</p>{%- endif -%}
+        <h2 class="h-display text-[clamp(52px,10vw,160px)]" data-split>{{ s.heading | newline_to_br }}</h2>
+        {%- if s.text != blank -%}<p class="mt-5 max-w-xl text-lg opacity-80">{{ s.text }}</p>{%- endif -%}
+      </div>
+      {%- if s.button != blank -%}
+        <a href="{{ s.link }}" class="{% if s.style == 'accent' %}btn bg-bg text-fg hover:opacity-90{% else %}btn-accent{% endif %} min-h-14 px-8" data-magnetic>{{ s.button }} {% render 'icon', name: 'arrow-right', class: 'size-4', flip: true %}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Call to action banner",
+  "class": "v-cta-banner",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "accent", "label": "Accent color" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "accent"
+    },
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "eyebrow", "label": "Small heading", "default": "Collab" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Volt/ × [Partner]" },
+    { "type": "text", "id": "text", "label": "Text", "default": "A limited capsule, out soon." },
+    { "type": "text", "id": "button", "label": "Button label", "default": "See the collab" },
+    { "type": "url", "id": "link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Call to action banner" }]
+}
+{% endschema %}
