@@ -11,3 +11,10 @@
 #
 # Ignore templates and sections with a regular expression:
 #   /(templates|sections)/.*\.json/
+
+# Build sources (not uploaded to Shopify)
+node_modules/*
+src/*
+package.json
+package-lock.json
+STEPS.md

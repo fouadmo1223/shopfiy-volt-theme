@@ -1,0 +1,396 @@
+/*
+ * Volt theme styles. Built with Tailwind CSS v4.
+ * Source: src/css/app.css  ->  Output: assets/theme.css (do not edit the output).
+ */
+@import "tailwindcss" source(none);
+@import "swiper/css";
+
+@source "../../layout/**/*.liquid";
+@source "../../sections/**/*.liquid";
+@source "../../snippets/**/*.liquid";
+@source "../../blocks/**/*.liquid";
+@source "../../templates/**/*.liquid";
+@source "../js/**/*.js";
+
+/* Theme tokens come from theme settings (snippets/css-variables.liquid). */
+@theme inline {
+  --color-bg: var(--v-bg);
+  --color-fg: var(--v-fg);
+  --color-accent: var(--v-accent);
+  --color-on-accent: var(--v-on-accent);
+  --color-surface: var(--v-surface);
+  --color-surface-2: var(--v-surface-2);
+  --color-line: var(--v-line);
+  --color-muted: var(--v-muted);
+  --color-sale: var(--v-sale);
+  --font-sans: var(--v-font-body);
+  --font-heading: var(--v-font-heading);
+  --radius-card: var(--v-radius);
+  --radius-btn: var(--v-radius-btn);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-weight: var(--v-font-body-weight);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  [dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: var(--v-page-width);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
+}
+
+@utility section-y {
+  padding-block: clamp(56px, 8vw, 96px);
+}
+
+@utility h-display {
+  font-family: var(--font-heading);
+  font-weight: var(--v-font-heading-weight);
+  text-transform: var(--v-heading-case);
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+}
+
+@utility h-section {
+  font-family: var(--font-heading);
+  font-weight: var(--v-font-heading-weight);
+  text-transform: var(--v-heading-case);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-size: clamp(34px, 6vw, 56px);
+}
+
+@utility eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-7 text-[15px] font-bold transition duration-200 select-none;
+  &:active { transform: scale(0.97); }
+  &:disabled { @apply cursor-not-allowed opacity-50; }
+}
+@utility btn-accent { @apply btn bg-accent text-on-accent hover:brightness-110; }
+@utility btn-light { @apply btn bg-fg text-bg hover:opacity-90; }
+@utility btn-outline { @apply btn border border-current hover:bg-fg hover:text-bg; }
+@utility btn-ghost { @apply btn border border-line hover:border-fg; }
+@utility qty-btn {
+  @apply flex size-12 shrink-0 items-center justify-center text-fg transition duration-200 hover:bg-fg hover:text-bg active:scale-90 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-fg;
+  border-radius: max(0px, calc(var(--v-radius-btn) - 4px));
+}
+@utility icon-btn {
+  @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line transition hover:border-fg;
+}
+@utility chip {
+  @apply inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm transition hover:border-fg;
+}
+@utility card { @apply rounded-card bg-surface; }
+@utility field {
+  @apply min-h-13 w-full rounded-2xl border border-line bg-bg px-4 text-[15px] text-fg placeholder:text-muted focus:border-accent focus:outline-none;
+}
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold;
+}
+
+@layer components {
+  .rte p { @apply mb-4 last:mb-0; }
+  .rte a { @apply underline; }
+  .rte ul { @apply mb-4 list-disc ps-5; }
+  .rte h2, .rte h3 { @apply mt-8 mb-3 font-bold; }
+
+  /* Swiper: our own controls, works in LTR and RTL */
+  .v-swiper .swiper-slide { height: auto; }
+  .v-dots { @apply flex justify-center gap-2; }
+  .v-dots .swiper-pagination-bullet {
+    @apply m-0! h-2 w-2 rounded-full bg-line opacity-100 transition-all duration-300;
+  }
+  .v-dots .swiper-pagination-bullet-active { @apply w-7 bg-accent; }
+  .swiper-button-disabled { @apply pointer-events-none opacity-35; }
+
+  /* Marquee: scrolls the other way in RTL */
+  .v-marquee-track { animation: v-marquee var(--v-marquee-speed, 28s) linear infinite; }
+  [dir="rtl"] .v-marquee-track { animation-name: v-marquee-rtl; }
+  .v-marquee:hover .v-marquee-track { animation-play-state: paused; }
+  .v-marquee:focus-within .v-marquee-track { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .v-reviews__row { overflow-x: auto; mask-image: none; }
+    .v-reviews__row ul[aria-hidden] { display: none; }
+  }
+
+  /* Drawers: closed unless data-open. A "sidebar" drawer stays visible on desktop. */
+  [data-drawer]:not([data-open]) { display: none; }
+  /* Phone menu: smooth open/close for sub-menus where the browser supports it */
+  .v-menu { interpolate-size: allow-keywords; }
+  .v-menu details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.4s allow-discrete;
+  }
+  .v-menu details[open]::details-content { block-size: auto; }
+  .v-menu__panel { box-shadow: 0 0 0 1px var(--v-line), 40px 0 80px -20px rgb(0 0 0 / 0.6); }
+  @media (prefers-reduced-motion: reduce) {
+    .v-menu details::details-content { transition: none; }
+  }
+  @media (min-width: 64rem) {
+    [data-drawer="sidebar"]:not([data-open]) { display: block; }
+  }
+
+  /* Sticky header: the section wrapper is what sticks */
+  .v-header-section { position: sticky; top: 0; z-index: 50; }
+
+  /* Lenis smooth scrolling */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: clip; }
+
+  /* Split headings: words slide up from a mask */
+  .v-word { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.12em 0.18em; margin-block: -0.12em -0.18em; }
+  .v-word-inner { display: inline-block; will-change: transform; }
+  .js [data-split]:not(.is-split) { opacity: 0; }
+  .js:not(.no-motion) [data-split].is-split .v-word-inner { transform: translateY(110%); }
+  .v-scrub-word { display: inline; }
+
+  /* Clip reveal starts framed */
+  .js:not(.no-motion) [data-clip]:not(.is-clipped) { clip-path: inset(14% 12% 14% 12% round 32px); }
+
+  /* Stacking cards pin under the header, each a little lower */
+  [data-stack-card] { position: sticky; top: calc(96px + var(--stack-i, 0) * 22px); transform-origin: 50% 0; }
+
+  /* Horizontal scroll: pinned only on desktop when JS turns it on */
+  [data-hscroll-on] [data-hscroll-sticky] { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+  [data-hscroll-on] [data-hscroll-viewport] { overflow: visible; }
+  [data-hscroll-track] { will-change: transform; }
+
+  /* Marquee driven by JS turns the CSS animation off */
+  [data-marquee].is-js [data-marquee-track] { animation: none; }
+  /* JS ticker always lays its row out left-to-right (the script flips the travel direction for RTL);
+     each phrase keeps its own reading direction so Arabic text still reads correctly. */
+  [data-marquee].is-js, [data-marquee].is-js [data-marquee-track] { direction: ltr; }
+  [data-marquee].is-js [data-marquee-track] > * > span { unicode-bidi: isolate; }
+  [dir="rtl"] [data-marquee].is-js [data-marquee-track] > * > span { direction: rtl; }
+
+  /* Outline text for the marquee */
+  .v-outline { color: transparent; -webkit-text-stroke: 1.5px currentColor; }
+  .v-marquee .v-outline { -webkit-text-stroke-color: var(--v-marquee-stroke, currentColor); }
+
+  /* Accordion icon */
+  details[open] > summary .v-plus { transform: rotate(45deg); }
+  summary::-webkit-details-marker { display: none; }
+
+  /* Elements that Motion reveals start visible when JS or motion is off */
+  .js [data-reveal] { opacity: 0; }
+  .no-motion [data-reveal] { opacity: 1 !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] { opacity: 1; }
+    .js [data-split] .v-word-inner { transform: none !important; }
+    .js [data-clip] { clip-path: none !important; }
+  }
+}
+
+@keyframes v-scroll-line {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
+@keyframes v-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes v-marquee-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+
+/* Timeline: dot lights up as the line reaches it */
+.v-tl-dot {
+  transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.v-tl-dot[data-active] {
+  background-color: var(--color-accent);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+[data-tl-fill] {
+  will-change: transform;
+}
+
+/*
+ * Buy it now (Shopify dynamic checkout). Kept outside @layer on purpose:
+ * Shopify injects unlayered styles, which would beat anything inside a layer.
+ */
+.v-buy-now {
+  --shopify-accelerated-checkout-button-block-size: 3.5rem;
+  --shopify-accelerated-checkout-button-border-radius: var(--v-radius-btn);
+  --shopify-accelerated-checkout-row-gap: 0.75rem;
+}
+.v-buy-now .shopify-payment-button { width: 100%; }
+.v-buy-now .shopify-payment-button__button--unbranded {
+  width: 100%;
+  min-height: 3.5rem;
+  border: 1.5px solid var(--color-fg);
+  border-radius: var(--v-radius-btn);
+  background: transparent;
+  color: var(--color-fg);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.v-buy-now .shopify-payment-button__button--unbranded:hover:not(.shopify-payment-button__button--hidden),
+.v-buy-now .shopify-payment-button__button--unbranded:focus-visible {
+  background: var(--color-fg);
+  color: var(--color-bg);
+}
+.v-buy-now .shopify-payment-button__button--unbranded:active { transform: scale(0.98); }
+.v-buy-now .shopify-payment-button__button--unbranded[disabled] { opacity: 0.5; cursor: not-allowed; }
+.v-buy-now .shopify-payment-button__more-options {
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* ---------- Scrollbar: themed, site-wide ---------- */
+:root {
+  --v-scroll-thumb: color-mix(in srgb, var(--v-fg) 24%, var(--v-bg));
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--v-bg); }
+::-webkit-scrollbar-thumb {
+  background-color: var(--v-scroll-thumb);
+  border: 2px solid var(--v-bg);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--v-accent); }
+::-webkit-scrollbar-corner { background: var(--v-bg); }
+/* Firefox only: Chromium would let these override the rules above */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--v-scroll-thumb) var(--v-bg); }
+}
+
+/* ---------- Custom dropdowns ---------- */
+.v-select { position: relative; display: inline-flex; }
+.v-select[data-block] { display: block; width: 100%; }
+.v-select__native {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.v-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: start;
+  cursor: pointer;
+}
+.v-select[data-block] .v-select__trigger { width: 100%; }
+.v-select__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-select__chev { width: 1rem; height: 1rem; flex-shrink: 0; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.v-select[data-open] .v-select__chev { transform: rotate(180deg); }
+.v-select[data-open] .v-select__trigger { border-color: var(--v-accent); }
+.v-select__list {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  z-index: 90;
+  min-width: 100%;
+  max-width: min(20rem, 90vw);
+  max-height: min(18rem, 50vh);
+  margin: 0.5rem 0 0;
+  padding: 0.375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--v-line);
+  border-radius: 1rem;
+  background: var(--v-surface);
+  box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.75);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+}
+.v-select[data-up] .v-select__list {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 0.5rem;
+  transform: translateY(6px) scale(0.98);
+  transform-origin: bottom;
+}
+.v-select[data-open] .v-select__list {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0s;
+}
+.v-select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  color: var(--v-fg);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.v-select__option[data-active] { background: var(--v-surface-2); }
+.v-select__option[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.v-select__check { width: 0.875rem; height: 0.875rem; flex-shrink: 0; opacity: 0; color: var(--v-accent); }
+.v-select__option[aria-selected="true"] { font-weight: 700; color: var(--v-accent); }
+.v-select__option[aria-selected="true"] .v-select__check { opacity: 1; }
+
+/* Side menu: shadow follows the side it slides from */
+.v-menu__panel[data-drawer-side="end"] { box-shadow: 0 0 0 1px var(--v-line), -40px 0 80px -20px rgb(0 0 0 / 0.6); }
+[dir="rtl"] .v-menu__panel[data-drawer-side="end"] { box-shadow: 0 0 0 1px var(--v-line), 40px 0 80px -20px rgb(0 0 0 / 0.6); }
+.v-menu[data-menu-style="fullscreen"] .v-menu__panel { box-shadow: none; }
+
+/* Number inputs: no browser spinners (the theme has its own +/- where needed) */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }

@@ -1,0 +1,30 @@
+{
+  "name": "volt-theme",
+  "version": "1.0.0",
+  "description": "Volt: a bold Shopify theme built with Tailwind CSS, Motion and Swiper",
+  "scripts": {
+    "dev": "concurrently -n css,js,shopify -c green,yellow,magenta \"npm:watch:css\" \"npm:watch:js\" \"shopify theme dev --store test-a3bxhrau.myshopify.com\"",
+    "watch:css": "tailwindcss -i ./src/css/app.css -o ./assets/theme.css --watch",
+    "watch:js": "esbuild src/js/theme.js --bundle --format=iife --target=es2020 --outfile=assets/theme.js --watch",
+    "build:css": "tailwindcss -i ./src/css/app.css -o ./assets/theme.css --minify",
+    "build:js": "esbuild src/js/theme.js --bundle --format=iife --target=es2020 --minify --outfile=assets/theme.js",
+    "build": "npm run build:css && npm run build:js",
+    "check": "shopify theme check",
+    "push": "npm run build && shopify theme push --unpublished --store test-a3bxhrau.myshopify.com"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "lenis": "^1.3.32",
+    "motion": "^15.0.3",
+    "swiper": "^14.5.0"
+  },
+  "private": true
+}
