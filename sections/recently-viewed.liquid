@@ -1,0 +1,16 @@
+<section class="container-x pb-[clamp(56px,8vw,96px)]" data-recently-viewed data-limit="{{ section.settings.limit }}" hidden>
+  <h2 class="h-section mb-6 text-[clamp(24px,3vw,32px)]">{{ section.settings.heading }}</h2>
+  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" role="list" data-recently-viewed-list></ul>
+</section>
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "class": "v-recently-viewed",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recently viewed" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 12, "step": 1, "default": 6 }
+  ],
+  "presets": [{ "name": "Recently viewed" }]
+}
+{% endschema %}

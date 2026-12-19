@@ -1,0 +1,44 @@
+{%- liquid
+  assign s = section.settings
+  assign url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: s.limit | append: '&intent=' | append: s.intent
+-%}
+<section class="section-y overflow-hidden" data-recommendations="{{ url }}" data-slider-wrap>
+  {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+    <div class="container-x">
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <h2 class="h-section">{{ s.heading }}</h2>
+        {% render 'slider-controls' %}
+      </div>
+      <div class="swiper v-swiper !overflow-visible" data-slider='{"slidesPerView": 1.25}'>
+        <ul class="swiper-wrapper" role="list">
+          {%- for product in recommendations.products -%}
+            <li class="swiper-slide">{% render 'product-card', product: product %}</li>
+          {%- endfor -%}
+        </ul>
+      </div>
+      <div class="v-dots mt-7" data-slider-dots></div>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "class": "v-recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "Type",
+      "options": [
+        { "value": "related", "label": "Related products" },
+        { "value": "complementary", "label": "Complete the look (set in Search & Discovery)" }
+      ],
+      "default": "related"
+    },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 10, "step": 1, "default": 8 }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

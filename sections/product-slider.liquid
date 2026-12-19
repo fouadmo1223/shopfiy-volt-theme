@@ -1,0 +1,58 @@
+{%- liquid
+  assign c = section.settings.collection
+  assign limit = section.settings.limit
+-%}
+<section class="relative" data-hscroll>
+  <div class="section-y lg:py-0" data-hscroll-sticky>
+    <div class="w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-hscroll-viewport>
+      <ul class="flex w-max snap-x snap-mandatory items-stretch gap-[clamp(12px,1.6vw,20px)] px-[clamp(16px,4vw,32px)] lg:snap-none" role="list" data-hscroll-track>
+        <li class="flex w-[min(78vw,420px)] shrink-0 snap-start flex-col justify-between gap-8 py-4 pe-[clamp(8px,3vw,48px)] lg:w-[min(36vw,520px)]">
+          <div class="flex flex-col gap-5">
+            {%- if section.settings.eyebrow != blank -%}<p class="eyebrow text-accent">{{ section.settings.eyebrow }}</p>{%- endif -%}
+            <h2 class="h-display text-[clamp(48px,7vw,112px)]" data-split>{{ section.settings.heading }}</h2>
+            {%- if section.settings.text != blank -%}<p class="max-w-sm text-lg text-muted">{{ section.settings.text }}</p>{%- endif -%}
+          </div>
+          <div class="flex flex-col gap-5">
+            {%- if c != blank -%}
+              <a href="{{ c.url }}" class="btn-ghost self-start" data-magnetic>{{ 'general.view_all' | t }} {% render 'icon', name: 'arrow-right', class: 'size-4', flip: true %}</a>
+            {%- endif -%}
+            <div class="hidden h-px w-full max-w-xs overflow-hidden bg-line lg:block"><div class="h-full origin-[0_50%] scale-x-0 bg-accent rtl:origin-[100%_50%]" data-hscroll-progress></div></div>
+          </div>
+        </li>
+        {%- if c != blank and c.products_count > 0 -%}
+          {%- for product in c.products limit: limit -%}
+            <li class="w-[min(72vw,340px)] shrink-0 snap-start lg:w-[clamp(300px,24vw,380px)]">{% render 'product-card', product: product, sizes: '(min-width: 990px) 25vw, 72vw' %}</li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..6) -%}
+            <li class="w-[min(72vw,340px)] shrink-0 snap-start lg:w-[clamp(300px,24vw,380px)]">{% render 'product-card' %}</li>
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if c != blank -%}
+          <li class="w-[min(72vw,340px)] shrink-0 snap-start lg:w-[clamp(300px,24vw,380px)]">
+            <a href="{{ c.url }}" class="group flex h-full min-h-[360px] flex-col items-center justify-center gap-5 rounded-card border border-dashed border-line text-center transition hover:border-accent">
+              <span class="flex size-20 items-center justify-center rounded-full bg-accent text-on-accent transition duration-500 group-hover:rotate-45">{% render 'icon', name: 'arrow-up-right', class: 'size-8', flip: true %}</span>
+              <span class="h-display text-3xl">{{ 'general.view_all' | t }}</span>
+            </a>
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product rail",
+  "class": "v-product-slider",
+  "settings": [
+    { "type": "paragraph", "content": "On desktop the page pins and the products scroll sideways. On phones you swipe." },
+    { "type": "text", "id": "eyebrow", "label": "Small heading", "default": "This week" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Trending now" },
+    { "type": "text", "id": "text", "label": "Text", "default": "The pieces everyone is wearing right now." },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 4, "max": 16, "step": 1, "default": 8 }
+  ],
+  "presets": [{ "name": "Product rail" }]
+}
+{% endschema %}

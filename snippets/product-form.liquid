@@ -1,0 +1,98 @@
+{% doc %}
+  Variant picker (color swatches / size buttons) and add-to-cart form.
+
+  @param {product} product - The product
+  @param {string} form_id - Unique form id
+  @param {boolean} [update_url] - Update the ?variant= URL when the variant changes
+  @param {boolean} [show_quantity] - Show the quantity selector
+{% enddoc %}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign color_words = 'color,colour,اللون,لون'
+-%}
+<div class="flex flex-col gap-6" data-variant-picker="{{ form_id }}" data-update-url="{{ update_url | default: false }}">
+  {%- unless product.has_only_default_variant -%}
+    {%- for option in product.options_with_values -%}
+      {%- assign option_name = option.name | downcase -%}
+      <fieldset>
+        <legend class="mb-3 text-sm text-muted">
+          {{ option.name }}: <span class="text-fg" data-selected-value>{{ option.selected_value }}</span>
+        </legend>
+        <div class="flex flex-wrap gap-2">
+          {%- for value in option.values -%}
+            {%- capture input_id %}{{ form_id }}-{{ option.position }}-{{ forloop.index }}{% endcapture -%}
+            <span class="relative inline-flex">
+            <input
+              type="radio"
+              class="peer sr-only"
+              id="{{ input_id }}"
+              name="{{ form_id }}-option-{{ option.position }}"
+              value="{{ value | escape }}"
+              {% if option.selected_value == value %}checked{% endif %}
+            >
+            {%- if color_words contains option_name and value.swatch -%}
+              <label
+                for="{{ input_id }}"
+                class="relative size-11 cursor-pointer rounded-full border-[3px] border-line transition peer-checked:border-fg peer-focus-visible:outline-2 peer-focus-visible:outline-accent"
+                style="background: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 88 }}) center/cover{% else %}{{ value.swatch.color }}{% endif %}"
+                title="{{ value | escape }}"
+              >
+                <span class="sr-only">{{ value }}</span>
+              </label>
+            {%- else -%}
+              <label
+                for="{{ input_id }}"
+                class="inline-flex min-h-12 min-w-14 cursor-pointer items-center justify-center rounded-xl border border-line px-4 text-sm font-bold transition hover:border-fg peer-checked:border-fg peer-checked:bg-fg peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-accent {% unless value.available %}text-muted line-through{% endunless %}"
+              >
+                {{- value -}}
+              </label>
+            {%- endif -%}
+            </span>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+  {%- endunless -%}
+  <script type="application/json">
+    [
+      {%- for variant in product.variants -%}
+        {"id": {{ variant.id }}, "available": {{ variant.available }}, "options": {{ variant.options | json }}, "featured_media_id": {{ variant.featured_media.id | default: 'null' }}, "price_formatted": {% capture p %}{% render 'price', product: product, variant: variant %}{% endcapture %}{{ p | strip | json }}}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+</div>
+
+{%- liquid
+  assign sold_out = true
+  if v.available
+    assign sold_out = false
+  endif
+-%}
+{%- form 'product', product, id: form_id, class: 'mt-6 flex flex-wrap items-stretch gap-3', data-product-form: '', data-sold-out: sold_out -%}
+  <input type="hidden" name="id" value="{{ v.id }}">
+  {%- if show_quantity -%}
+    <div class="flex min-h-14 items-center gap-0.5 rounded-btn border border-line p-1 transition-colors focus-within:border-fg hover:border-muted" data-qty>
+      <button type="button" class="qty-btn" data-qty-step="-1" aria-label="{{ 'cart.decrease' | t: title: product.title | escape }}">{% render 'icon', name: 'minus', class: 'size-4' %}</button>
+      <input
+        type="number"
+        name="quantity"
+        value="1"
+        min="1"
+        inputmode="numeric"
+        aria-label="{{ 'products.quantity' | t }}"
+        class="h-12 w-12 bg-transparent text-center text-base font-bold tabular-nums will-change-transform [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        data-qty-field
+      >
+      <button type="button" class="qty-btn" data-qty-step="1" aria-label="{{ 'cart.increase' | t: title: product.title | escape }}">{% render 'icon', name: 'plus', class: 'size-4' %}</button>
+    </div>
+  {%- endif -%}
+  <button type="submit" class="btn-accent min-h-14 flex-1 text-base" {% unless v.available %}disabled{% endunless %}>
+    <span data-button-text>
+      {%- if v.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+    </span>
+  </button>
+  {%- capture pay_button -%}{{ form | payment_button }}{%- endcapture -%}
+  {%- if pay_button != blank -%}
+    <div class="v-buy-now basis-full">{{ pay_button }}</div>
+  {%- endif -%}
+{%- endform -%}

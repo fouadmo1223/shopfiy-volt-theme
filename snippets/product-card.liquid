@@ -1,0 +1,89 @@
+{% doc %}
+  Product card used in grids and sliders.
+
+  @param {product} [product] - The product. Leave empty to show a placeholder card.
+  @param {string} [badge] - Optional badge text that overrides automatic badges
+  @param {string} [sizes] - Image sizes attribute
+{% enddoc %}
+{%- liquid
+  assign sizes = sizes | default: '(min-width: 1200px) 25vw, (min-width: 750px) 40vw, 80vw'
+-%}
+<article class="card group relative flex h-full flex-col gap-3 p-3">
+  {%- if product != blank -%}
+    {%- liquid
+      assign v = product.selected_or_first_available_variant
+      assign auto_badge = ''
+      assign badge_class = 'bg-accent text-on-accent'
+      if product.available == false
+        assign auto_badge = 'products.sold_out' | t
+        assign badge_class = 'bg-fg text-bg'
+      elsif v.compare_at_price > v.price
+        assign pct = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price
+        assign auto_badge = '-' | append: pct | append: '%'
+        assign badge_class = 'bg-sale text-on-accent'
+      endif
+      assign badge_text = badge | default: auto_badge
+    -%}
+    <div class="relative overflow-hidden rounded-[calc(var(--v-radius)*0.6)] bg-surface-2" style="aspect-ratio: var(--v-card-ratio)">
+      {%- if product.featured_media -%}
+        {{
+          product.featured_media
+          | image_url: width: 900
+          | image_tag:
+            loading: 'lazy',
+            sizes: sizes,
+            widths: '300, 450, 600, 900',
+            class: 'absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105',
+            alt: product.featured_media.alt
+          | default: product.title
+        }}
+        {%- if settings.card_show_second_image and product.media[1] -%}
+          {{
+            product.media[1]
+            | image_url: width: 900
+            | image_tag:
+              loading: 'lazy',
+              sizes: sizes,
+              widths: '300, 450, 600, 900',
+              class: 'absolute inset-0 size-full object-cover opacity-0 transition duration-500 group-hover:opacity-100',
+              alt: ''
+          }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/30' }}
+      {%- endif -%}
+      {%- if badge_text != blank -%}
+        <span class="badge absolute top-3 start-3 {{ badge_class }}">{{ badge_text }}</span>
+      {%- endif -%}
+    </div>
+    <div class="flex items-start justify-between gap-3 px-1.5">
+      <h3 class="text-base font-medium leading-snug">
+        <a href="{{ product.url }}" class="after:absolute after:inset-0">{{ product.title }}</a>
+      </h3>
+      {% render 'price', product: product, class: 'shrink-0 text-[15px]' %}
+    </div>
+    {%- if settings.card_quick_add and product.available -%}
+      {%- if product.has_only_default_variant -%}
+        <button
+          type="button"
+          class="btn-ghost relative z-10 mt-auto min-h-11 w-full text-sm"
+          data-add-to-cart="{{ v.id }}"
+        >
+          {{- 'products.quick_add' | t -}}
+        </button>
+      {%- else -%}
+        <a href="{{ product.url }}" class="btn-ghost relative z-10 mt-auto min-h-11 w-full text-sm">
+          {{- 'products.choose_options' | t -}}
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+  {%- else -%}
+    <div class="relative overflow-hidden rounded-[calc(var(--v-radius)*0.6)] bg-surface-2" style="aspect-ratio: var(--v-card-ratio)">
+      {{ 'product-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/30' }}
+    </div>
+    <div class="flex items-start justify-between gap-3 px-1.5">
+      <h3 class="text-base font-medium">{{ 'products.placeholder_title' | t }}</h3>
+      <span class="font-bold">{{ 4900 | money }}</span>
+    </div>
+  {%- endif -%}
+</article>

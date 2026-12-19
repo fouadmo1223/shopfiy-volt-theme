@@ -1,0 +1,43 @@
+{%- assign product = section.settings.product -%}
+<section class="container-x section-y">
+  <div class="card flex flex-wrap gap-8 p-4 sm:p-6">
+    <div class="grid min-w-0 flex-[1_1_520px] grid-cols-2 gap-3">
+      {%- if product != blank and product.media.size > 0 -%}
+        {%- for media in product.media limit: 3 -%}
+          <div class="relative overflow-hidden rounded-[calc(var(--v-radius)*0.8)] bg-surface-2 {% if forloop.first %}col-span-2 aspect-[16/10]{% else %}aspect-square{% endif %}">
+            {{ media | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', widths: '400, 700, 1000, 1400', class: 'absolute inset-0 size-full object-cover' }}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="col-span-2 aspect-[16/10] overflow-hidden rounded-[calc(var(--v-radius)*0.8)] bg-surface-2">{{ 'product-2' | placeholder_svg_tag: 'size-full fill-muted/20' }}</div>
+        <div class="aspect-square overflow-hidden rounded-[calc(var(--v-radius)*0.8)] bg-surface-2">{{ 'product-3' | placeholder_svg_tag: 'size-full fill-muted/20' }}</div>
+        <div class="aspect-square overflow-hidden rounded-[calc(var(--v-radius)*0.8)] bg-surface-2">{{ 'product-4' | placeholder_svg_tag: 'size-full fill-muted/20' }}</div>
+      {%- endif -%}
+    </div>
+    <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-5 py-2 sm:px-2" data-reveal="side">
+      {%- if section.settings.badge != blank -%}<span class="badge self-start bg-accent text-on-accent">{{ section.settings.badge }}</span>{%- endif -%}
+      <h2 class="h-section">{{ product.title | default: 'Product name' }}</h2>
+      {%- if product != blank -%}
+        <div class="rte line-clamp-4 text-base leading-relaxed text-muted">{{ product.description | strip_html | truncatewords: 40 }}</div>
+        {% render 'price', product: product, class: 'text-3xl' %}
+        {%- assign form_id = 'SpotlightForm-' | append: section.id -%}
+        {% render 'product-form', product: product, form_id: form_id %}
+        <a href="{{ product.url }}" class="text-sm font-medium underline">{{ 'products.view_details' | t }}</a>
+      {%- else -%}
+        <p class="text-muted">{{ 'products.choose_product' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product spotlight",
+  "class": "v-product-spotlight",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "text", "id": "badge", "label": "Badge", "default": "Product of the drop" }
+  ],
+  "presets": [{ "name": "Product spotlight" }]
+}
+{% endschema %}

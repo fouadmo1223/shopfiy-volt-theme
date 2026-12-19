@@ -1,20 +1,101 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "product",
+      "settings": {},
+      "blocks": {
+        "care": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Materials and care",
+            "content": "<p>Add care instructions here.</p>"
+          }
+        },
+        "shipping": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Shipping and returns",
+            "content": "<p>Add your shipping and returns information here.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "care",
+        "shipping"
+      ]
+    },
+    "features": {
+      "type": "icon-cards",
+      "settings": {
+        "heading": "Built for bad weather"
+      },
+      "blocks": {
+        "b1": {
+          "type": "card",
+          "settings": {
+            "icon": "drop",
+            "title": "Waterproof",
+            "text": "<p>Taped seams keep the rain out.</p>"
+          }
+        },
+        "b2": {
+          "type": "card",
+          "settings": {
+            "icon": "wind",
+            "title": "Breathable",
+            "text": "<p>Vents let the heat out.</p>"
+          }
+        },
+        "b3": {
+          "type": "card",
+          "settings": {
+            "icon": "sun",
+            "title": "Reflective",
+            "text": "<p>Be seen on night rides.</p>"
+          }
+        },
+        "b4": {
+          "type": "card",
+          "settings": {
+            "icon": "bag",
+            "title": "Packable",
+            "text": "<p>Folds into its own pocket.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "complete": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "Complete the look",
+        "intent": "complementary",
+        "limit": 4
+      }
+    },
+    "related": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "You may also like",
+        "intent": "related",
+        "limit": 8
+      }
+    },
+    "recent": {
+      "type": "recently-viewed",
       "settings": {}
     }
   },
   "order": [
-    "main"
+    "main",
+    "features",
+    "complete",
+    "related",
+    "recent"
   ]
 }

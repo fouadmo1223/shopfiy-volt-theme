@@ -1,0 +1,97 @@
+{%- liquid
+  assign s = section.settings
+  assign all_ids = ''
+  for block in section.blocks
+    if block.settings.product != blank and block.settings.product.available
+      assign all_ids = all_ids | append: block.settings.product.selected_or_first_available_variant.id | append: ','
+    endif
+  endfor
+-%}
+<section class="container-x section-y">
+  <h2 class="h-section mb-7" data-split>{{ s.heading }}</h2>
+  <div class="flex flex-wrap gap-4">
+    <div class="relative min-h-[clamp(440px,60vw,640px)] flex-[2_1_520px] overflow-hidden rounded-card bg-surface">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 60vw, 100vw', widths: '600, 900, 1200, 1600', class: 'absolute inset-0 size-full object-cover' }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        <button
+          type="button"
+          class="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-black/40 bg-accent font-black text-on-accent shadow-lg transition hover:scale-110 rtl:translate-x-1/2"
+          style="top: {{ block.settings.top }}%; inset-inline-start: {{ block.settings.left }}%"
+          data-hotspot="Look-{{ block.id }}"
+          aria-label="{{ block.settings.product.title | default: forloop.index | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          {{- forloop.index -}}
+        </button>
+      {%- endfor -%}
+    </div>
+    <ul class="flex flex-[1_1_340px] flex-col gap-3" role="list">
+      {%- for block in section.blocks -%}
+        {%- assign p = block.settings.product -%}
+        <li id="Look-{{ block.id }}" tabindex="-1" class="card flex items-center gap-3.5 p-3 outline-none focus:ring-2 focus:ring-accent">
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-black text-on-accent">{{ forloop.index }}</span>
+          <div class="relative size-20 shrink-0 overflow-hidden rounded-xl bg-surface-2">
+            {%- if p.featured_media -%}
+              {{ p.featured_media | image_url: width: 200 | image_tag: loading: 'lazy', class: 'absolute inset-0 size-full object-cover' }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'size-full fill-muted/20' }}
+            {%- endif -%}
+          </div>
+          <div class="min-w-0 flex-1">
+            {%- if p != blank -%}
+              <a href="{{ p.url }}" class="block truncate font-medium hover:text-accent">{{ p.title }}</a>
+              {% render 'price', product: p, class: 'mt-1 text-[15px]' %}
+            {%- else -%}
+              <span class="block font-medium">{{ 'products.placeholder_title' | t }}</span>
+            {%- endif -%}
+          </div>
+          {%- if p != blank and p.available -%}
+            <button type="button" class="icon-btn" data-add-to-cart="{{ p.selected_or_first_available_variant.id }}" aria-label="{{ 'products.add_item' | t: title: p.title | escape }}">
+              {% render 'icon', name: 'plus' %}
+            </button>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+      {%- if all_ids != blank -%}
+        <li class="mt-auto"><button type="button" class="btn-light w-full" data-add-to-cart="{{ all_ids }}">{{ 'products.add_look' | t }}</button></li>
+      {%- endif -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop the look",
+  "class": "v-shop-the-look",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop the look" },
+    { "type": "image_picker", "id": "image", "label": "Image" }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Product",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "range", "id": "top", "label": "Dot position from top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 30 },
+        { "type": "range", "id": "left", "label": "Dot position from start", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 45 }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Shop the look",
+      "blocks": [
+        { "type": "hotspot", "settings": { "top": 26, "left": 44 } },
+        { "type": "hotspot", "settings": { "top": 58, "left": 40 } },
+        { "type": "hotspot", "settings": { "top": 86, "left": 52 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

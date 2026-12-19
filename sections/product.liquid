@@ -1,52 +1,173 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{%- liquid
+  assign s = section.settings
+  assign v = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign low_stock = false
+  if v.inventory_management == 'shopify' and v.inventory_quantity > 0 and v.inventory_quantity <= s.low_stock
+    assign low_stock = true
+  endif
+-%}
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]" data-product-page data-product-handle="{{ product.handle }}">
+  <nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+    <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    {%- if collection -%}<a href="{{ collection.url }}" class="hover:text-fg">{{ collection.title }}</a> <span aria-hidden="true">/</span>{%- endif -%}
+    <span class="text-fg" aria-current="page">{{ product.title }}</span>
+  </nav>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+  <div class="flex flex-wrap gap-[clamp(24px,4vw,56px)]">
+    {%- comment -%} Gallery: Swiper with thumbnails {%- endcomment -%}
+    <div class="min-w-0 flex-[1_1_560px]" data-gallery>
+      <div class="relative">
+        <div class="swiper overflow-hidden rounded-card bg-surface" data-gallery-main>
+          <div class="swiper-wrapper">
+            {%- for media in product.media -%}
+              <div class="swiper-slide" data-media-id="{{ media.id }}" data-index="{{ forloop.index0 }}">
+                <div class="relative aspect-[4/5]">
+                  {%- case media.media_type -%}
+                    {%- when 'image' -%}
+                      {%- liquid
+                        assign img_loading = 'lazy'
+                        if forloop.first
+                          assign img_loading = 'eager'
+                        endif
+                      -%}
+                      {{ media | image_url: width: 1800 | image_tag: loading: img_loading, sizes: '(min-width: 990px) 55vw, 100vw', widths: '500, 800, 1100, 1400, 1800', class: 'absolute inset-0 size-full object-cover' }}
+                    {%- when 'video' -%}
+                      {{ media | video_tag: controls: true, playsinline: true, class: 'absolute inset-0 size-full object-cover', image_size: '1200x' }}
+                    {%- when 'external_video' -%}
+                      {{ media | external_video_tag: class: 'absolute inset-0 size-full' }}
+                    {%- when 'model' -%}
+                      {{ media | model_viewer_tag: class: 'absolute inset-0 size-full' }}
+                  {%- endcase -%}
+                </div>
+              </div>
+            {%- else -%}
+              <div class="swiper-slide"><div class="relative aspect-[4/5]">{{ 'product-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}</div></div>
+            {%- endfor -%}
+          </div>
+          {%- if v.compare_at_price > v.price -%}<span class="badge absolute top-4 start-4 z-10 bg-sale text-on-accent">{{ 'products.sale' | t }}</span>{%- endif -%}
+        </div>
+        {%- if product.media.size > 1 -%}
+          <div class="absolute inset-x-4 bottom-4 z-10 flex justify-between md:hidden">
+            <button type="button" class="icon-btn bg-bg/70 backdrop-blur" data-gallery-prev aria-label="{{ 'general.slider.previous' | t }}">{% render 'icon', name: 'arrow-left', flip: true %}</button>
+            <button type="button" class="icon-btn bg-bg/70 backdrop-blur" data-gallery-next aria-label="{{ 'general.slider.next' | t }}">{% render 'icon', name: 'arrow-right', flip: true %}</button>
+          </div>
+        {%- endif -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="swiper mt-3 hidden md:block" data-gallery-thumbs>
+          <div class="swiper-wrapper">
+            {%- for media in product.media -%}
+              <button type="button" class="swiper-slide !w-auto cursor-pointer" aria-label="{{ 'products.media' | t: index: forloop.index }}">
+                <span class="relative block size-24 overflow-hidden rounded-2xl border-2 border-transparent bg-surface transition [.swiper-slide-thumb-active_&]:border-accent">
+                  {{ media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', class: 'absolute inset-0 size-full object-cover', alt: '' }}
+                </span>
+              </button>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+    {%- comment -%} Product info {%- endcomment -%}
+    <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-6 self-start lg:sticky lg:top-24">
+      {%- if product.type != blank or product.vendor != blank -%}
+        <p class="text-sm text-muted">{{ product.vendor }}{% if product.type != blank %} · {{ product.type }}{% endif %}</p>
+      {%- endif -%}
+      <h1 class="h-display text-[clamp(40px,5vw,64px)]">{{ product.title }}</h1>
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {% render 'price', product: product, variant: v, class: 'text-3xl' %}
+        <p class="basis-full text-sm text-muted">{{ 'products.tax_note' | t }}</p>
+      </div>
+      {%- if s.show_summary and product.description != blank -%}
+        <p class="text-base leading-relaxed text-muted">{{ product.description | strip_html | truncatewords: 30 }}</p>
+      {%- endif -%}
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+      {% render 'product-form', product: product, form_id: form_id, update_url: true, show_quantity: true %}
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+      {%- if low_stock -%}
+        <p class="flex items-center gap-2.5 text-sm text-[#FFB46B]"><span class="size-2 rounded-full bg-[#FFB46B]"></span>{{ 'products.low_stock' | t: count: v.inventory_quantity }}</p>
+      {%- endif -%}
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+      {%- if s.size_guide != blank -%}
+        <a href="{{ s.size_guide.url }}" class="self-start text-sm underline">{{ 'products.size_guide' | t }}</a>
+      {%- endif -%}
 
-    <input type="text" name="quantity" min="1" value="1">
+      <ul class="card flex flex-col px-5 text-sm" role="list">
+        {%- if s.shipping_text != blank -%}<li class="flex items-center gap-3.5 border-b border-surface-2 py-4 last:border-0"><span class="text-accent">{% render 'icon', name: 'truck', class: 'size-6' %}</span>{{ s.shipping_text }}</li>{%- endif -%}
+        {%- if s.returns_text != blank -%}<li class="flex items-center gap-3.5 border-b border-surface-2 py-4 last:border-0"><span class="text-accent">{% render 'icon', name: 'return', class: 'size-6' %}</span>{{ s.returns_text }}</li>{%- endif -%}
+        {%- if s.pickup_text != blank -%}<li class="flex items-center gap-3.5 py-4"><span class="text-accent">{% render 'icon', name: 'pin', class: 'size-6' %}</span>{{ s.pickup_text }}</li>{%- endif -%}
+      </ul>
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+      <div data-accordion-group>
+        {%- if s.show_description and product.description != blank -%}
+          <details class="border-t border-line" data-accordion open>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between py-4 font-bold">{{ 'products.description' | t }}<span class="v-plus transition">{% render 'icon', name: 'plus', class: 'size-5' %}</span></summary>
+            <div class="overflow-hidden" data-accordion-body><div class="rte pb-5 leading-relaxed text-muted">{{ product.description }}</div></div>
+          </details>
+        {%- endif -%}
+        {%- for block in section.blocks -%}
+          <details class="border-t border-line last:border-b" data-accordion {{ block.shopify_attributes }}>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between py-4 font-bold">{{ block.settings.heading }}<span class="v-plus transition">{% render 'icon', name: 'plus', class: 'size-5' %}</span></summary>
+            <div class="overflow-hidden" data-accordion-body>
+              <div class="rte pb-5 leading-relaxed text-muted">
+                {{ block.settings.content }}
+                {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+              </div>
+            </div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- comment -%} Sticky add-to-cart bar: shows when the main button scrolls away {%- endcomment -%}
+{%- if s.sticky_bar -%}
+  <div class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-line bg-bg/90 backdrop-blur-xl transition-transform duration-300 data-[show]:translate-y-0" data-sticky-atc aria-hidden="true">
+    <div class="container-x flex items-center gap-4 py-3">
+      <div class="relative hidden size-12 shrink-0 overflow-hidden rounded-xl bg-surface sm:block">
+        {%- if product.featured_media -%}{{ product.featured_media | image_url: width: 100 | image_tag: class: 'absolute inset-0 size-full object-cover', loading: 'lazy', alt: '' }}{%- endif -%}
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="truncate font-bold">{{ product.title }}</p>
+        {% render 'price', product: product, variant: v, class: 'text-sm' %}
+      </div>
+      <button type="submit" form="{{ form_id }}" class="btn-accent" tabindex="-1" {% unless v.available %}disabled{% endunless %}>{{ 'products.add_to_cart' | t }}</button>
+    </div>
+  </div>
+{%- endif -%}
+
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
 
 {% schema %}
 {
-  "name": "t:general.product",
-  "settings": [],
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  }
+  "name": "Product details",
+  "class": "v-main-product",
+  "settings": [
+    { "type": "checkbox", "id": "show_summary", "label": "Show short summary", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
+    { "type": "range", "id": "low_stock", "label": "Show low stock below", "min": 1, "max": 20, "step": 1, "default": 5 },
+    { "type": "page", "id": "size_guide", "label": "Size guide page" },
+    { "type": "text", "id": "shipping_text", "label": "Shipping line", "default": "Free shipping on orders over [AMOUNT]" },
+    { "type": "text", "id": "returns_text", "label": "Returns line", "default": "[RETURN WINDOW] returns, free exchanges" },
+    { "type": "text", "id": "pickup_text", "label": "Pickup line", "default": "Pick up in store, usually ready in 2 hours" },
+    { "type": "checkbox", "id": "sticky_bar", "label": "Sticky add to cart bar", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "collapsible",
+      "name": "Collapsible row",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Materials and care" },
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "page", "id": "page", "label": "Or show a page" }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
 }
 {% endschema %}
