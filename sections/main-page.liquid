@@ -1,0 +1,26 @@
+{%- assign s = section.settings -%}
+<section class="container-x pt-[clamp(32px,6vw,72px)] {% if s.show_content %}pb-[clamp(56px,8vw,96px)]{% endif %}">
+  <nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+    <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-fg" aria-current="page">{{ page.title }}</span>
+  </nav>
+  <h1 class="h-display text-[clamp(56px,11vw,160px)]" data-reveal>{{ s.heading | default: page.title }}<span class="text-accent">.</span></h1>
+  {%- if s.subheading != blank -%}<p class="mt-5 max-w-2xl text-lg text-muted">{{ s.subheading }}</p>{%- endif -%}
+  {%- if s.show_content and page.content != blank -%}
+    <div class="rte mt-12 max-w-3xl text-[17px] leading-relaxed text-fg/85">{{ page.content }}</div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Page title",
+  "class": "v-main-page",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Leave empty to use the page title." },
+    { "type": "text", "id": "subheading", "label": "Text under the heading" },
+    { "type": "checkbox", "id": "show_content", "label": "Show the page content from admin", "default": true }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}

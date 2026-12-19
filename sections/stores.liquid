@@ -1,0 +1,48 @@
+<section class="container-x section-y">
+  <h2 class="h-section mb-7" data-split>{{ section.settings.heading }}</h2>
+  <div class="grid gap-4 md:grid-cols-2" data-reveal data-reveal-stagger>
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <div class="card flex flex-col gap-5 p-3.5" {{ block.shopify_attributes }}>
+        <div class="relative aspect-video overflow-hidden rounded-[calc(var(--v-radius)*0.7)] bg-surface-2">
+          {%- if b.image != blank -%}
+            {{ b.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '400, 800, 1200', class: 'absolute inset-0 size-full object-cover' }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+          {%- endif -%}
+        </div>
+        <div class="flex flex-wrap items-end justify-between gap-4 px-3.5 pb-3.5">
+          <div>
+            <h3 class="text-2xl font-black uppercase">{{ b.title }}</h3>
+            <div class="rte mt-2 text-[15px] leading-relaxed text-muted">{{ b.address }}</div>
+          </div>
+          {%- if b.map_link != blank -%}<a href="{{ b.map_link }}" class="btn-ghost" target="_blank" rel="noopener">{% render 'icon', name: 'pin', class: 'size-4' %} {{ 'general.directions' | t }}</a>{%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Store locations",
+  "class": "v-stores",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Visit us" }
+  ],
+  "blocks": [
+    {
+      "type": "store",
+      "name": "Store",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Name", "default": "[City] store" },
+        { "type": "richtext", "id": "address", "label": "Address and hours", "default": "<p>[STORE ADDRESS]<br>Mon–Sat [OPEN]–[CLOSE]</p>" },
+        { "type": "url", "id": "map_link", "label": "Map link" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Store locations", "blocks": [{ "type": "store" }, { "type": "store" }] }]
+}
+{% endschema %}

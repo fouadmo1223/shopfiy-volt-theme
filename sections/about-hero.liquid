@@ -1,0 +1,120 @@
+{%- assign s = section.settings -%}
+<section class="v-about-hero relative overflow-hidden pt-[clamp(32px,7vw,88px)] pb-[clamp(56px,9vw,120px)]">
+  <span class="pointer-events-none absolute -top-40 end-[-10%] size-[46rem] rounded-full bg-accent/15 blur-[140px]" aria-hidden="true"></span>
+
+  <div class="container-x relative">
+    {%- if s.eyebrow != blank -%}
+      <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-bold tracking-[0.14em] uppercase" data-reveal>
+        <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>{{ s.eyebrow }}
+      </p>
+    {%- endif -%}
+
+    <h1 class="h-display text-[clamp(52px,11.5vw,184px)] leading-[0.86] [&_em]:text-transparent [&_em]:[-webkit-text-stroke:2px_var(--color-fg)] [&_em]:not-italic [&_strong]:text-accent" data-split>{{ s.heading }}</h1>
+
+    <div class="mt-10 grid items-end gap-10 md:mt-14 md:grid-cols-[1fr_minmax(0,440px)]">
+      {%- if section.blocks.size > 0 -%}
+        <dl class="grid grid-cols-3 gap-3 md:max-w-xl" data-reveal data-reveal-stagger>
+          {%- for block in section.blocks -%}
+            <div class="flex flex-col gap-1 border-s border-line ps-4" {{ block.shopify_attributes }}>
+              <dt class="order-2 text-xs text-muted md:text-sm">{{ block.settings.label }}</dt>
+              <dd class="font-heading text-[clamp(28px,3.6vw,52px)] leading-none font-black">{{ block.settings.value }}</dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+      <div class="flex flex-col items-start gap-6" data-reveal>
+        {%- if s.text != blank -%}<div class="rte text-lg leading-relaxed text-muted">{{ s.text }}</div>{%- endif -%}
+        {%- if s.button != blank -%}
+          <a href="{{ s.link | default: routes.all_products_collection_url }}" class="btn-accent" data-magnetic>
+            {{ s.button }} {% render 'icon', name: 'arrow-up-right', class: 'size-4 rtl-flip' %}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} Collage: large photo, then a wide photo over a round badge and a square photo {%- endcomment -%}
+    <div class="mt-14 grid gap-3 md:mt-20 md:grid-cols-12 md:gap-4">
+      <div class="relative aspect-[4/5] overflow-hidden rounded-card bg-surface md:col-span-7 md:aspect-auto md:min-h-[640px]" data-clip>
+        {%- if s.image_1 != blank -%}
+          {{ s.image_1 | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 768px) 58vw, 100vw', widths: '600, 900, 1200, 1600', class: 'absolute inset-0 size-full scale-110 object-cover', data-parallax: '0.08' }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+        {%- endif -%}
+        {%- if s.caption != blank -%}
+          <span class="absolute start-4 bottom-4 rounded-full bg-black/55 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md md:start-6 md:bottom-6">{{ s.caption }}</span>
+        {%- endif -%}
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 md:col-span-5 md:grid-rows-[1.15fr_1fr] md:gap-4">
+        <div class="relative col-span-2 aspect-[16/11] overflow-hidden rounded-card bg-surface md:aspect-auto" data-clip>
+          {%- if s.image_2 != blank -%}
+            {{ s.image_2 | image_url: width: 1100 | image_tag: loading: 'lazy', sizes: '(min-width: 768px) 40vw, 100vw', widths: '500, 800, 1100', class: 'absolute inset-0 size-full scale-110 object-cover', data-parallax: '0.06' }}
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+          {%- endif -%}
+        </div>
+
+        <div class="relative flex aspect-square items-center justify-center overflow-hidden rounded-card bg-accent text-black">
+          {%- if s.badge != blank -%}
+            <svg viewBox="0 0 200 200" class="absolute inset-[8%] animate-[spin_22s_linear_infinite] motion-reduce:animate-none" aria-hidden="true">
+              <defs><path id="AboutBadge-{{ section.id }}" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+              <text class="fill-current text-[15px] font-black tracking-[0.32em] uppercase"><textPath href="#AboutBadge-{{ section.id }}">{{ s.badge | escape }} · {{ s.badge | escape }} ·</textPath></text>
+            </svg>
+          {%- endif -%}
+          <span class="relative font-heading text-[clamp(30px,4vw,56px)] leading-none font-black">{{ s.badge_center }}</span>
+        </div>
+
+        <div class="relative aspect-square overflow-hidden rounded-card bg-surface" data-clip>
+          {%- if s.image_3 != blank -%}
+            {{ s.image_3 | image_url: width: 700 | image_tag: loading: 'lazy', sizes: '(min-width: 768px) 20vw, 50vw', widths: '350, 700', class: 'absolute inset-0 size-full object-cover' }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About hero",
+  "class": "v-about-hero-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Label", "default": "Our story" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Bold words use the accent color. Italic words show as outline text.", "default": "Made for <em>people</em> who keep <strong>moving</strong>" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>We design everyday streetwear that works as hard as you do.</p>" },
+    { "type": "text", "id": "button", "label": "Button label", "default": "Shop the drop" },
+    { "type": "url", "id": "link", "label": "Button link" },
+    { "type": "header", "content": "Photos" },
+    { "type": "image_picker", "id": "image_1", "label": "Large photo" },
+    { "type": "text", "id": "caption", "label": "Large photo caption" },
+    { "type": "image_picker", "id": "image_2", "label": "Wide photo" },
+    { "type": "image_picker", "id": "image_3", "label": "Square photo" },
+    { "type": "header", "content": "Round badge" },
+    { "type": "text", "id": "badge", "label": "Circle text", "default": "Volt Studio" },
+    { "type": "text", "id": "badge_center", "label": "Center text", "default": "EST. 21" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Number",
+      "settings": [
+        { "type": "text", "id": "value", "label": "Number", "default": "10K+" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Orders shipped" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "About hero",
+      "blocks": [
+        { "type": "stat", "settings": { "value": "10K+", "label": "Orders shipped" } },
+        { "type": "stat", "settings": { "value": "19", "label": "Pieces per drop" } },
+        { "type": "stat", "settings": { "value": "4.9", "label": "Average rating" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

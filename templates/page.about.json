@@ -1,0 +1,187 @@
+{
+  "sections": {
+    "hero": {
+      "type": "about-hero",
+      "settings": {
+        "eyebrow": "Our story",
+        "heading": "Made for <em>people</em> who keep <strong>moving</strong>",
+        "text": "<p>Volt started with one jacket and a simple idea: everyday streetwear that holds up to real city life. Small drops, honest materials, fits you reach for first.</p>",
+        "button": "Shop the drop",
+        "link": "shopify://collections/new-in",
+        "image_1": "shopify://shop_images/man-dressed-in-monochrome-by-white-wall.jpg",
+        "caption": "Drop 04 — Monochrome",
+        "image_2": "shopify://shop_images/mens-fashion-stonewash-jeans-and-boots.jpg",
+        "image_3": "shopify://shop_images/tying-up-boot-laces.jpg",
+        "badge": "Volt Studio",
+        "badge_center": "EST. 21"
+      },
+      "blocks": {
+        "s1": {
+          "type": "stat",
+          "settings": {
+            "value": "10K+",
+            "label": "Orders shipped"
+          }
+        },
+        "s2": {
+          "type": "stat",
+          "settings": {
+            "value": "04",
+            "label": "Drops so far"
+          }
+        },
+        "s3": {
+          "type": "stat",
+          "settings": {
+            "value": "4.9",
+            "label": "Average rating"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    "statement": {
+      "type": "rich-text",
+      "settings": {
+        "eyebrow": "Why we exist",
+        "text": "<p>We make clothes for the commute, the late nights and everything between — <strong>built to last</strong>, made in small runs, and never just for one season.</p>"
+      }
+    },
+    "timeline": {
+      "type": "timeline",
+      "settings": {
+        "heading": "How we got here"
+      },
+      "blocks": {
+        "b1": {
+          "type": "step",
+          "settings": {
+            "title": "First jacket",
+            "year": "2021",
+            "text": "<p>One denim jacket, sewn in a small Cairo workshop.</p>"
+          }
+        },
+        "b2": {
+          "type": "step",
+          "settings": {
+            "title": "First drop",
+            "year": "2022",
+            "text": "<p>Nine pieces, sold out in a weekend.</p>"
+          }
+        },
+        "b3": {
+          "type": "step",
+          "settings": {
+            "title": "Going online",
+            "year": "2024",
+            "text": "<p>Shipping across Egypt with free returns.</p>"
+          }
+        },
+        "b4": {
+          "type": "step",
+          "settings": {
+            "title": "Drop 04",
+            "year": "2026",
+            "text": "<p>Our biggest collection yet, live now.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "values": {
+      "type": "icon-cards",
+      "settings": {
+        "heading": "What we stand for"
+      },
+      "blocks": {
+        "b1": {
+          "type": "card",
+          "settings": {
+            "icon": "shield",
+            "title": "Built to last",
+            "text": "<p>Made to be worn for years.</p>"
+          }
+        },
+        "b2": {
+          "type": "card",
+          "settings": {
+            "icon": "leaf",
+            "title": "Small runs",
+            "text": "<p>No overstock, no waste.</p>"
+          }
+        },
+        "b3": {
+          "type": "card",
+          "settings": {
+            "icon": "bolt",
+            "title": "Tested in the city",
+            "text": "<p>Every piece is ridden in first.</p>"
+          }
+        },
+        "b4": {
+          "type": "card",
+          "settings": {
+            "icon": "chat",
+            "title": "Open about it",
+            "text": "<p>We tell you where things are made.</p>",
+            "highlight": true
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ]
+    },
+    "made": {
+      "type": "brand-story",
+      "settings": {
+        "eyebrow": "How it's made",
+        "heading": "From sketch\nto street",
+        "button": "",
+        "image": "shopify://shop_images/casual-urban-menswear.jpg",
+        "text": "<p>Every piece starts as a sketch, gets tested on the street for weeks, and only ships when it's right.</p>"
+      }
+    },
+    "connect": {
+      "type": "social-connect",
+      "settings": {
+        "eyebrow": "Say hi",
+        "heading": "Let's <strong>connect</strong>",
+        "text": "<p>Follow along, see the work behind the store, or just say hello.</p>",
+        "button": "Contact us",
+        "link": "shopify://pages/contact"
+      }
+    },
+    "cta": {
+      "type": "cta-banner",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Join the crew.",
+        "text": "Get early access to every drop.",
+        "button": "Shop now",
+        "link": "shopify://collections/all"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "statement",
+    "timeline",
+    "values",
+    "made",
+    "connect",
+    "cta"
+  ]
+}

@@ -1,0 +1,153 @@
+{%- liquid
+  assign s = section.settings
+  assign topics = s.topics | newline_to_br | split: '<br />'
+  assign form_id = 'ContactForm-' | append: section.id
+-%}
+<section class="v-contact relative overflow-hidden pt-[clamp(32px,6vw,72px)] pb-[clamp(56px,9vw,120px)]">
+  <span class="pointer-events-none absolute -top-48 start-[-12%] size-[42rem] rounded-full bg-accent/12 blur-[140px]" aria-hidden="true"></span>
+
+  <div class="container-x relative grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20">
+    {%- comment -%} Left: heading and profile links {%- endcomment -%}
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      {%- if s.eyebrow != blank -%}
+        <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-bold tracking-[0.14em] uppercase" data-reveal>
+          <span class="relative flex size-2">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+          </span>
+          {{ s.eyebrow }}
+        </p>
+      {%- endif -%}
+      <h1 class="h-display text-[clamp(52px,8.6vw,136px)] leading-[0.86] [&_em]:text-transparent [&_em]:[-webkit-text-stroke:2px_var(--color-fg)] [&_em]:not-italic [&_strong]:text-accent" data-split>{{ s.heading }}</h1>
+      {%- if s.text != blank -%}<div class="rte mt-6 max-w-md text-lg leading-relaxed text-muted" data-reveal>{{ s.text }}</div>{%- endif -%}
+
+      {%- if s.links_heading != blank -%}
+        <p class="mt-12 mb-2 text-xs font-bold tracking-[0.14em] text-muted uppercase">{{ s.links_heading }}</p>
+      {%- endif -%}
+      <div data-reveal>{% render 'social-rows' %}</div>
+    </div>
+
+    {%- comment -%} Right: form {%- endcomment -%}
+    <div class="relative rounded-[clamp(24px,3vw,36px)] border border-line bg-surface p-[clamp(20px,3.4vw,44px)]" data-reveal>
+      {%- if s.form_heading != blank -%}
+        <h2 class="font-heading text-[clamp(26px,3vw,40px)] leading-none font-black uppercase">{{ s.form_heading }}</h2>
+      {%- endif -%}
+      {%- if s.form_text != blank -%}<p class="mt-3 text-muted">{{ s.form_text }}</p>{%- endif -%}
+
+      {%- form 'contact', id: form_id, class: 'mt-8 flex flex-col gap-5' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="flex items-center gap-3 rounded-2xl bg-accent p-5 font-bold text-black" role="status">
+            {% render 'icon', name: 'check', class: 'size-5' %}{{ 'contact.success' | t }}
+          </p>
+        {%- endif -%}
+        {%- if form.errors -%}
+          <div class="rounded-2xl bg-sale p-5 font-bold text-on-accent" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+
+        {%- if topics.size > 0 -%}
+          <fieldset>
+            <legend class="mb-3 text-sm text-muted">{{ 'contact.topic' | t }}</legend>
+            <div class="flex flex-wrap gap-2">
+              {%- for topic in topics -%}
+                {%- assign t = topic | strip -%}
+                {%- if t != blank -%}
+                  <label class="cursor-pointer">
+                    <input class="peer sr-only" type="radio" name="contact[{{ 'contact.topic' | t }}]" value="{{ t | escape }}" {% if forloop.first %}checked{% endif %}>
+                    <span class="inline-flex rounded-full border border-line px-4 py-2 text-sm font-bold transition peer-checked:border-accent peer-checked:bg-accent peer-checked:text-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-fg">{{ t }}</span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="flex flex-col gap-2 text-sm text-muted">{{ 'contact.name' | t }}
+            <input class="field" type="text" name="contact[{{ 'contact.name' | t }}]" autocomplete="name" value="{{ form.name }}" required>
+          </label>
+          <label class="flex flex-col gap-2 text-sm text-muted">{{ 'contact.email' | t }}
+            <input class="field" type="email" name="contact[email]" autocomplete="email" value="{{ form.email }}" required>
+          </label>
+        </div>
+        <label class="flex flex-col gap-2 text-sm text-muted">{{ 'contact.order' | t }}
+          <input class="field" type="text" name="contact[{{ 'contact.order' | t }}]">
+        </label>
+        <label class="flex flex-col gap-2 text-sm text-muted">{{ 'contact.message' | t }}
+          <textarea class="field min-h-44 py-4" name="contact[body]" required>{{ form.body }}</textarea>
+        </label>
+
+        <div class="mt-2 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p class="flex items-center gap-2 text-sm text-muted">{% render 'icon', name: 'lock', class: 'size-4 shrink-0' %}{{ 'contact.privacy' | t }}</p>
+          <button class="btn-accent shrink-0" data-magnetic>{{ 'contact.send' | t }} {% render 'icon', name: 'arrow-right', class: 'size-4 rtl-flip' %}</button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="container-x relative mt-16 md:mt-24">
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="list" data-reveal data-reveal-stagger>
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          <li {{ block.shopify_attributes }}>
+            {%- if b.link != blank -%}<a href="{{ b.link }}" class="group flex h-full flex-col gap-6 rounded-card border border-line p-6 transition hover:border-accent">{%- else -%}<div class="flex h-full flex-col gap-6 rounded-card border border-line p-6">{%- endif -%}
+              <span class="flex items-center justify-between">
+                <span class="flex size-11 items-center justify-center rounded-full bg-surface-2 text-accent">{% render 'icon', name: b.icon, class: 'size-5' %}</span>
+                {%- if b.link != blank -%}{% render 'icon', name: 'arrow-up-right', class: 'size-4 text-muted transition group-hover:text-accent rtl-flip' %}{%- endif -%}
+              </span>
+              <span>
+                <span class="block font-bold">{{ b.title }}</span>
+                <span class="mt-1 block text-sm text-muted">{{ b.text }}</span>
+              </span>
+            {%- if b.link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Contact page",
+  "class": "v-contact-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Label", "default": "Replies within 24 hours" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Bold words use the accent color. Italic words show as outline text.", "default": "Let's <em>talk</em>" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Questions about an order, sizing or a collab? Send a message or reach out directly.</p>" },
+    { "type": "text", "id": "links_heading", "label": "Links heading", "default": "Find us online", "info": "Links come from Theme settings > Social media." },
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "form_heading", "label": "Heading", "default": "Send a message" },
+    { "type": "text", "id": "form_text", "label": "Text" },
+    { "type": "textarea", "id": "topics", "label": "Topics", "info": "One per line.", "default": "Order status\nReturns\nSizing help\nCollabs\nSomething else" }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Help card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Truck" },
+            { "value": "return", "label": "Return" },
+            { "value": "box", "label": "Box" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "mail", "label": "Email" },
+            { "value": "pin", "label": "Location" },
+            { "value": "shield", "label": "Shield" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Track my order" },
+        { "type": "text", "id": "text", "label": "Text", "default": "See where your package is." },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Contact page" }]
+}
+{% endschema %}
