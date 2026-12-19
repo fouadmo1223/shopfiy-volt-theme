@@ -1,83 +1,40 @@
-{% comment %}
-  This section is used in the list-collections template to render a list of
-  collections.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
-
-<h1>{{ 'collections.title' | t }}</h1>
-
-<div
-  class="collections {{ section.settings.grid_item_width }}"
-  style="--grid-gap: {{ section.settings.grid_gap }}px"
->
-  {% for collection in collections %}
-    <a class="collection-card" href="{{ collection.url }}">
-      {% if collection.featured_image %}
-        {% render 'image',
-          class: 'collection-card__image',
-          image: collection.featured_image,
-          width: 600,
-          height: 600,
-          crop: 'center'
-        %}
-      {% endif %}
-
-      <div class="collection-card__content">
-        <p>{{ collection.title }}</p>
-
-        {% if collection.description %}
-          <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
-        {% endif %}
-      </div>
-    </a>
-  {% endfor %}
-</div>
-
-{% stylesheet %}
-  .collections {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-card-size), 100%), 1fr));
-    gap: var(--grid-gap);
-  }
-  .collections--compact {
-    --collection-card-size: 160px;
-  }
-  .collections--full {
-    --collection-card-size: 280px;
-  }
-  .collection-card {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-{% endstylesheet %}
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  <nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+    <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-fg" aria-current="page">{{ 'collections.title' | t }}</span>
+  </nav>
+  <h1 class="h-display mb-10 text-[clamp(56px,11vw,160px)]" data-reveal>{{ 'collections.title' | t }}<span class="text-accent">.</span></h1>
+  {%- paginate collections by 24 -%}
+    <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" role="list" data-reveal data-reveal-stagger>
+      {%- for c in collections -%}
+        <li>
+          <a href="{{ c.url }}" class="group relative flex aspect-[4/5] items-end overflow-hidden rounded-card bg-surface">
+            {%- if c.featured_image -%}
+              {{ c.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 50vw', widths: '300, 600, 900', class: 'absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105' }}
+            {%- else -%}
+              {{ 'collection-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+            {%- endif -%}
+            <span class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></span>
+            <span class="relative flex w-full items-center justify-between gap-3 p-5 text-white">
+              <span class="h-display text-[clamp(24px,3.5vw,40px)]">{{ c.title }}</span>
+              <span class="hidden size-12 items-center justify-center rounded-full bg-accent text-on-accent transition group-hover:rotate-45 sm:flex">{% render 'icon', name: 'arrow-up-right', flip: true %}</span>
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- if paginate.pages > 1 -%}
+      <nav aria-label="{{ 'general.pagination' | t }}" class="mt-12 flex justify-center gap-1.5">{{ paginate | default_pagination }}</nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
 
 {% schema %}
 {
-  "name": "t:general.collections_grid",
-  "settings": [
-    {
-      "type": "select",
-      "id": "grid_item_width",
-      "label": "t:labels.grid_item_width",
-      "options": [
-        { "value": "collections--compact", "label": "t:options.size.small" },
-        { "value": "collections--full", "label": "t:options.size.large" }
-      ],
-      "default": "collections--full"
-    },
-    {
-      "type": "range",
-      "id": "grid_gap",
-      "label": "t:labels.grid_gap",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "px",
-      "default": 10
-    }
-  ],
-  "presets": [{ "name": "t:general.collections_grid" }]
+  "name": "Collections list",
+  "class": "v-main-collections",
+  "settings": [],
+  "enabled_on": { "templates": ["list-collections"] }
 }
 {% endschema %}

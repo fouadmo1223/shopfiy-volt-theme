@@ -1,0 +1,139 @@
+{% doc %}
+  Filters, sorting, active filter chips and the phone filter drawer for collection and search pages.
+  Filters come from Shopify Search & Discovery.
+
+  @param {object} results - collection or search object
+  @param {string} section_id - Section id, used to re-render without a page reload
+  @param {string} [terms] - Search terms (search page only)
+  @param {string} grid - Rendered product grid HTML, placed next to the filters
+{% enddoc %}
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  assign active_count = 0
+  for filter in results.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != null or filter.max_value.value != null
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+-%}
+<form id="Facets-{{ section_id }}" class="contents" data-facets-form>
+  {%- if terms -%}<input type="hidden" name="q" value="{{ terms | escape }}"><input type="hidden" name="options[prefix]" value="last">{%- endif -%}
+
+  {%- comment -%} Toolbar {%- endcomment -%}
+  <div class="my-7 flex flex-wrap items-center gap-2.5 border-y border-surface-2 py-4">
+    <button type="button" class="btn-ghost min-h-11 bg-fg text-bg lg:hidden" data-drawer-open="FacetDrawer-{{ section_id }}" aria-controls="FacetDrawer-{{ section_id }}" aria-expanded="false">
+      {% render 'icon', name: 'filter', class: 'size-4' %} {{ 'facets.filters' | t }}{% if active_count > 0 %} · {{ active_count }}{% endif %}
+    </button>
+    {%- for filter in results.filters -%}
+      {%- for value in filter.active_values -%}
+        <a href="{{ value.url_to_remove }}" class="chip min-h-10 gap-2 border-surface-2 bg-surface-2" data-facet-link>
+          {{ filter.label }}: {{ value.label }} {% render 'icon', name: 'close', class: 'size-3.5' %}
+          <span class="sr-only">{{ 'facets.remove' | t }}</span>
+        </a>
+      {%- endfor -%}
+      {%- if filter.type == 'price_range' -%}
+        {%- if filter.min_value.value != null or filter.max_value.value != null -%}
+          <a href="{{ filter.url_to_remove }}" class="chip min-h-10 gap-2 border-surface-2 bg-surface-2" data-facet-link>
+            {{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }} {% render 'icon', name: 'close', class: 'size-3.5' %}
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if active_count > 0 -%}
+      <a href="{{ results.url | default: routes.search_url }}{% if terms %}?q={{ terms | url_encode }}{% endif %}" class="text-sm text-muted underline" data-facet-link>{{ 'facets.clear_all' | t }}</a>
+    {%- endif -%}
+
+    <div class="ms-auto flex items-center gap-3">
+      {%- assign total_results = results.products_count | default: results.results_count | default: 0 -%}
+      <span class="hidden text-sm text-muted sm:inline">{{ 'facets.count' | t: count: total_results }}</span>
+      <label class="relative">
+        <span class="sr-only">{{ 'facets.sort' | t }}</span>
+        <select name="sort_by" class="min-h-11 cursor-pointer appearance-none rounded-full border border-line bg-bg ps-5 pe-11 text-sm" data-facet-input>
+          {%- for option in results.sort_options -%}
+            <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name }}</option>
+          {%- endfor -%}
+        </select>
+        <span class="pointer-events-none absolute end-4 top-3.5">{% render 'icon', name: 'chevron', class: 'size-4' %}</span>
+      </label>
+    </div>
+  </div>
+
+  {%- capture filter_groups -%}
+    {%- for filter in results.filters -%}
+      <details class="border-b border-surface-2 pb-4" open>
+        <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between font-bold">
+          {{ filter.label }}
+          {% render 'icon', name: 'chevron', class: 'size-4' %}
+        </summary>
+        {%- case filter.type -%}
+          {%- when 'price_range' -%}
+            <div class="flex items-center gap-2.5 pt-1">
+              <label class="flex-1">
+                <span class="sr-only">{{ 'facets.from' | t }}</span>
+                <input class="field min-h-11" type="number" inputmode="decimal" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | remove: ',' }}" placeholder="0" min="0" data-facet-input>
+              </label>
+              <span class="text-muted">{{ 'facets.to' | t }}</span>
+              <label class="flex-1">
+                <span class="sr-only">{{ 'facets.to' | t }}</span>
+                <input class="field min-h-11" type="number" inputmode="decimal" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | remove: ',' }}" placeholder="{{ filter.range_max | money_without_currency | remove: ',' }}" min="0" data-facet-input>
+              </label>
+            </div>
+          {%- when 'boolean' -%}
+            {%- for value in filter.values -%}
+              <label class="flex cursor-pointer items-center gap-3 py-1.5">
+                <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" class="peer sr-only" {% if value.active %}checked{% endif %} data-facet-input>
+                <span class="flex size-5 items-center justify-center rounded-md border border-line text-on-accent peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{% render 'icon', name: 'check', class: 'size-3.5' %}</span>
+                <span class="flex-1">{{ value.label }}</span>
+                <span class="text-sm text-muted">{{ value.count }}</span>
+              </label>
+            {%- endfor -%}
+          {%- else -%}
+            {%- liquid
+              assign is_swatch = false
+              if filter.presentation == 'swatch'
+                assign is_swatch = true
+              endif
+            -%}
+            <div class="{% if is_swatch %}grid grid-cols-3 gap-x-2 gap-y-3 pt-1{% else %}flex flex-col{% endif %}">
+              {%- for value in filter.values -%}
+                <label class="flex cursor-pointer items-center gap-3 py-1.5 {% if is_swatch %}flex-col gap-1.5 text-xs text-muted{% endif %} {% if value.count == 0 and value.active == false %}opacity-40{% endif %}">
+                  <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" class="peer sr-only" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %} data-facet-input>
+                  {%- if is_swatch -%}
+                    <span class="size-9 rounded-full border-[3px] border-line peer-checked:border-fg peer-focus-visible:outline-2 peer-focus-visible:outline-accent" style="background: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 72 }}) center/cover{% else %}{{ value.swatch.color | default: '#888' }}{% endif %}"></span>
+                    <span>{{ value.label }}</span>
+                  {%- else -%}
+                    <span class="flex size-5 items-center justify-center rounded-md border border-line text-on-accent peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{% render 'icon', name: 'check', class: 'size-3.5' %}</span>
+                    <span class="flex-1">{{ value.label }}</span>
+                    <span class="text-sm text-muted">{{ value.count }}</span>
+                  {%- endif -%}
+                </label>
+              {%- endfor -%}
+            </div>
+        {%- endcase -%}
+      </details>
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  <div class="flex flex-wrap items-start gap-8">
+    {%- comment -%} One filter panel: a drawer on phones, a sidebar on desktop {%- endcomment -%}
+    <div id="FacetDrawer-{{ section_id }}" class="fixed inset-0 z-[80] lg:sticky lg:top-24 lg:z-auto lg:w-[260px] lg:shrink-0" data-drawer="sidebar" role="dialog" aria-label="{{ 'facets.filters' | t }}">
+      <div class="absolute inset-0 bg-black/60 lg:hidden" data-drawer-close></div>
+      <div class="absolute inset-y-0 start-0 flex w-[min(90vw,420px)] flex-col bg-bg lg:static lg:w-auto lg:bg-transparent" data-drawer-panel>
+        <div class="flex items-center justify-between border-b border-surface-2 p-5 lg:hidden">
+          <span class="text-xl font-bold">{{ 'facets.filters' | t }}</span>
+          <button type="button" class="icon-btn" data-drawer-close aria-label="{{ 'general.close' | t }}">{% render 'icon', name: 'close' %}</button>
+        </div>
+        <p class="hidden pb-2 text-lg font-bold lg:block">{{ 'facets.filters' | t }}</p>
+        <div class="flex-1 overflow-y-auto px-5 lg:overflow-visible lg:px-0">{{ filter_groups }}</div>
+        <div class="flex gap-2.5 border-t border-surface-2 p-5 lg:hidden">
+          <a href="{{ results.url | default: routes.search_url }}{% if terms %}?q={{ terms | url_encode }}{% endif %}" class="btn-ghost flex-1" data-facet-link>{{ 'facets.clear' | t }}</a>
+          <button type="button" class="btn-accent flex-[2]" data-drawer-close>{{ 'facets.show_results' | t: count: results.products_count | default: results.results_count }}</button>
+        </div>
+      </div>
+    </div>
+    <div class="min-w-0 flex-[1_1_600px]" data-facet-results>{{ grid }}</div>
+  </div>
+</form>

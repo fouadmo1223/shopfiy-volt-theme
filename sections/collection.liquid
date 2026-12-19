@@ -1,47 +1,95 @@
-{% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+{%- assign s = section.settings -%}
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]" data-facets-section="{{ section.id }}">
+  <nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+    <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-fg" aria-current="page">{{ collection.title }}</span>
+  </nav>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
-
-<h1>{{ collection.title }}</h1>
-
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <div class="flex-[1_1_520px]">
+      <h1 class="h-display text-[clamp(56px,11vw,160px)]" data-reveal>{{ collection.title }}<span class="text-accent">.</span></h1>
+      {%- if s.show_description and collection.description != blank -%}
+        <div class="rte mt-5 max-w-xl text-lg text-muted">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+    {%- if s.show_image and collection.image -%}
+      <div class="relative aspect-[16/10] w-full max-w-[420px] overflow-hidden rounded-card bg-surface">
+        {{ collection.image | image_url: width: 900 | image_tag: loading: 'eager', sizes: '420px', widths: '420, 640, 900', class: 'absolute inset-0 size-full object-cover' }}
       </div>
-    {% endfor %}
+    {%- endif -%}
+  </div>
 
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
-</div>
+  {%- if s.menu != blank -%}
+    <nav aria-label="{{ 'general.categories' | t }}" class="mt-8 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+      {%- for link in s.menu.links -%}
+        <a href="{{ link.url }}" class="chip shrink-0 {% if link.active %}border-fg bg-fg font-medium text-bg{% endif %}">{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
 
-{% stylesheet %}
-  .collection-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
-  }
-{% endstylesheet %}
+  {%- paginate collection.products by s.per_page -%}
+    {%- capture grid -%}
+      {%- if collection.products.size > 0 -%}
+        <ul class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3" role="list" data-product-grid>
+          {%- for product in collection.products -%}
+            {%- if s.promo_position > 0 and forloop.index == s.promo_position and paginate.current_page == 1 and s.promo_heading != blank -%}
+              <li class="flex flex-col justify-between gap-5 rounded-card bg-accent p-7 text-on-accent">
+                <span class="eyebrow">{{ s.promo_eyebrow }}</span>
+                <span class="h-display text-[clamp(28px,3.5vw,40px)]">{{ s.promo_heading }}</span>
+                {%- if s.promo_link != blank -%}<a href="{{ s.promo_link }}" class="inline-flex items-center gap-2 font-bold">{{ 'general.shop_now' | t }} {% render 'icon', name: 'arrow-right', class: 'size-4', flip: true %}</a>{%- endif -%}
+              </li>
+            {%- endif -%}
+            <li>{% render 'product-card', product: product, sizes: '(min-width: 1280px) 25vw, (min-width: 990px) 33vw, 50vw' %}</li>
+          {%- endfor -%}
+        </ul>
+        {%- if paginate.pages > 1 -%}
+          <div class="mt-12 flex flex-col items-center gap-4" data-pagination>
+            {%- assign shown = paginate.current_offset | plus: collection.products.size -%}
+            <p class="text-sm text-muted">{{ 'facets.showing' | t: shown: shown, total: paginate.items }}</p>
+            <div class="h-1 w-60 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-accent" style="width: {{ shown | times: 100 | divided_by: paginate.items }}%"></div></div>
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="btn-ghost" data-load-more>{{ 'facets.load_more' | t }}</a>
+            {%- endif -%}
+            <nav aria-label="{{ 'general.pagination' | t }}" class="flex flex-wrap gap-1.5">
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}" class="flex size-11 items-center justify-center rounded-full border border-line hover:border-fg" data-facet-link>{{ part.title }}</a>
+                {%- elsif part.title == paginate.current_page -%}
+                  <span class="flex size-11 items-center justify-center rounded-full bg-fg font-bold text-bg" aria-current="page">{{ part.title }}</span>
+                {%- else -%}
+                  <span class="flex size-11 items-center justify-center">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+            </nav>
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <div class="card p-10 text-center">
+          <p class="text-xl font-bold">{{ 'facets.no_products' | t }}</p>
+          <a href="{{ collection.url }}" class="btn-ghost mt-5" data-facet-link>{{ 'facets.clear_all' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endcapture -%}
+    {% render 'facets', results: collection, section_id: section.id, grid: grid %}
+  {%- endpaginate -%}
+</section>
 
 {% schema %}
 {
-  "name": "t:general.collection",
-  "settings": []
+  "name": "Collection products",
+  "class": "v-main-collection",
+  "settings": [
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
+    { "type": "checkbox", "id": "show_image", "label": "Show collection image", "default": true },
+    { "type": "link_list", "id": "menu", "label": "Category chips menu" },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "header", "content": "Promo tile" },
+    { "type": "range", "id": "promo_position", "label": "Position (0 hides it)", "min": 0, "max": 12, "step": 1, "default": 5 },
+    { "type": "text", "id": "promo_eyebrow", "label": "Small heading", "default": "New drop" },
+    { "type": "text", "id": "promo_heading", "label": "Heading", "default": "Drop 04 is live." },
+    { "type": "url", "id": "promo_link", "label": "Link" }
+  ],
+  "enabled_on": { "templates": ["collection"] }
 }
 {% endschema %}
