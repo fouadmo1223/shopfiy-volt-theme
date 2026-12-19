@@ -11,7 +11,10 @@
   "sections": {
     "main": {
       "type": "collection",
-      "settings": {}
+      "settings": {
+        "promo_eyebrow": "New drop",
+        "promo_heading": "Drop 04 is live."
+      }
     }
   },
   "order": [

@@ -8,7 +8,8 @@
         "text": "<p>Questions about an order, sizing or a collab? Send a message or reach out directly.</p>",
         "links_heading": "Find us online",
         "form_heading": "Send a message",
-        "form_text": "Tell us what you need and we'll get back to you by email."
+        "form_text": "Tell us what you need and we'll get back to you by email.",
+        "topics": "Order status\nReturns\nSizing help\nCollabs\nSomething else"
       },
       "blocks": {
         "c1": {

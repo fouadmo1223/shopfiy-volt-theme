@@ -32,7 +32,8 @@
         "policies"
       ],
       "settings": {
-        "show_payment_icons": true
+        "show_payment_icons": true,
+        "text": "<p>Technical streetwear for the daily commute.</p>"
       }
     }
   },

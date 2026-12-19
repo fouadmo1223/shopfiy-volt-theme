@@ -2,7 +2,11 @@
   "sections": {
     "main": {
       "type": "product",
-      "settings": {},
+      "settings": {
+        "shipping_text": "Free shipping on orders over [AMOUNT]",
+        "returns_text": "[RETURN WINDOW] returns, free exchanges",
+        "pickup_text": "Pick up in store, usually ready in 2 hours"
+      },
       "blocks": {
         "care": {
           "type": "collapsible",
@@ -88,7 +92,9 @@
     },
     "recent": {
       "type": "recently-viewed",
-      "settings": {}
+      "settings": {
+        "heading": "Recently viewed"
+      }
     }
   },
   "order": [
