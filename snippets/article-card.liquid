@@ -1,0 +1,28 @@
+{% doc %}
+  Blog article card.
+
+  @param {object} article - The article
+  @param {boolean} [featured] - Large horizontal layout
+{% enddoc %}
+{%- assign read_time = article.content | strip_html | split: ' ' | size | divided_by: 200 | at_least: 1 -%}
+<article class="group relative {% if featured %}card flex flex-wrap items-center gap-7 p-4{% else %}flex flex-col gap-3.5{% endif %}">
+  <div class="relative overflow-hidden rounded-card bg-surface {% if featured %}aspect-[16/10] flex-[1_1_520px]{% else %}aspect-[4/3]{% endif %}">
+    {%- if article.image -%}
+      {{ article.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, 100vw', widths: '400, 800, 1200', class: 'absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105' }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'absolute inset-0 size-full fill-muted/20' }}
+    {%- endif -%}
+  </div>
+  <div class="flex flex-col gap-3 {% if featured %}flex-[1_1_340px] p-4{% endif %}">
+    <p class="flex flex-wrap gap-2 text-[13px] text-muted">
+      {%- if article.tags.first -%}<span class="font-bold text-accent uppercase">{{ article.tags.first }}</span><span aria-hidden="true">·</span>{%- endif -%}
+      {{ article.published_at | time_tag: format: 'date' }}
+      <span aria-hidden="true">·</span>{{ 'blog.read_time' | t: count: read_time }}
+    </p>
+    <h3 class="font-heading font-black tracking-tight uppercase {% if featured %}text-[clamp(32px,4vw,52px)] leading-[0.95]{% else %}text-2xl leading-tight{% endif %}">
+      <a href="{{ article.url }}" class="after:absolute after:inset-0">{{ article.title }}</a>
+    </h3>
+    <p class="line-clamp-2 leading-relaxed text-muted">{{ article.excerpt_or_content | strip_html | truncatewords: 30 }}</p>
+    {%- if featured -%}<span class="inline-flex items-center gap-2 font-bold">{{ 'blog.read_more' | t }} {% render 'icon', name: 'arrow-right', class: 'size-4', flip: true %}</span>{%- endif -%}
+  </div>
+</article>

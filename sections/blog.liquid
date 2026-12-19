@@ -1,35 +1,62 @@
-{% comment %}
-  This section is used in the blog template to render the blog page listing all
-  articles within a blog.
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]">
+  <nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+    <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-fg" aria-current="page">{{ blog.title }}</span>
+  </nav>
+  <h1 class="h-display text-[clamp(56px,11vw,160px)]" data-reveal>{{ blog.title }}<span class="text-accent">.</span></h1>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
-{% endcomment %}
-
-<h1>{{ blog.title }}</h1>
-
-{% paginate blog.articles by 5 %}
-  {% for article in blog.articles %}
-    <div>
-      {% if article.image %}
-        {{ article.image | image_url: width: 1000 | image_tag }}
-      {% endif %}
-      <h2>
-        {{ article.title | link_to: article.url }}
-      </h2>
-      {% assign date = article.published_at | time_tag: format: 'date' %}
-      <p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-      <p>{{ article.excerpt }}</p>
-    </div>
-  {% endfor %}
-
-  {%- if paginate.pages > 1 -%}
-    {{- paginate | default_pagination -}}
+  {%- if blog.all_tags.size > 0 -%}
+    <nav aria-label="{{ 'blog.tags' | t }}" class="mt-7 mb-9 flex gap-2.5 overflow-x-auto pb-1">
+      <a href="{{ blog.url }}" class="chip shrink-0 {% unless current_tags %}border-fg bg-fg text-bg{% endunless %}">{{ 'blog.all' | t }}</a>
+      {%- for tag in blog.all_tags -%}
+        <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="chip shrink-0 {% if current_tags contains tag %}border-fg bg-fg text-bg{% endif %}">{{ tag }}</a>
+      {%- endfor -%}
+    </nav>
   {%- endif -%}
-{% endpaginate %}
+
+  {%- paginate blog.articles by section.settings.per_page -%}
+    {%- liquid
+      assign show_featured = false
+      if paginate.current_page == 1 and current_tags == blank and blog.articles.size > 0
+        assign show_featured = true
+      endif
+    -%}
+    {%- if blog.articles.size == 0 -%}
+      <p class="text-lg text-muted">{{ 'blog.empty' | t }}</p>
+    {%- endif -%}
+    {%- if show_featured -%}
+      <div class="mb-12">{% render 'article-card', article: blog.articles.first, featured: true %}</div>
+    {%- endif -%}
+    <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" role="list" data-reveal data-reveal-stagger>
+      {%- for article in blog.articles -%}
+        {%- if show_featured and forloop.first -%}{%- continue -%}{%- endif -%}
+        <li>{% render 'article-card', article: article %}</li>
+      {%- endfor -%}
+    </ul>
+    {%- if paginate.pages > 1 -%}
+      <nav aria-label="{{ 'general.pagination' | t }}" class="mt-12 flex flex-wrap justify-center gap-1.5">
+        {%- for part in paginate.parts -%}
+          {%- if part.is_link -%}
+            <a href="{{ part.url }}" class="flex size-11 items-center justify-center rounded-full border border-line hover:border-fg">{{ part.title }}</a>
+          {%- elsif part.title == paginate.current_page -%}
+            <span class="flex size-11 items-center justify-center rounded-full bg-fg font-bold text-bg" aria-current="page">{{ part.title }}</span>
+          {%- else -%}
+            <span class="flex size-11 items-center justify-center">{{ part.title }}</span>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
 
 {% schema %}
 {
-  "name": "t:general.blog",
-  "settings": []
+  "name": "Blog posts",
+  "class": "v-main-blog",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Posts per page", "min": 4, "max": 24, "step": 1, "default": 10 }
+  ],
+  "enabled_on": { "templates": ["blog"] }
 }
 {% endschema %}
