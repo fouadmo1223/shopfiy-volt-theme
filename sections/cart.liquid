@@ -1,37 +1,64 @@
-{% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
+<section class="container-x pt-6 pb-[clamp(56px,8vw,96px)]" data-cart-section="{{ section.id }}">
+  <nav aria-label="{{ 'general.breadcrumb' | t }}" class="mb-5 text-sm text-muted">
+    <a href="{{ routes.root_url }}" class="hover:text-fg">{{ 'general.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-fg" aria-current="page">{{ 'cart.title' | t }}</span>
+  </nav>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
-{% endcomment %}
+  {%- if cart.item_count > 0 -%}
+    <h1 class="h-display mb-9 text-[clamp(56px,9vw,128px)]">{{ 'cart.title' | t }} <span class="text-accent">({{ cart.item_count }})</span></h1>
+    <form action="{{ routes.cart_url }}" method="post" id="CartForm" class="flex flex-wrap gap-8">
+      <div class="flex min-w-0 flex-[2_1_560px] flex-col gap-5">
+        {% render 'free-shipping' %}
+        <ul role="list" data-cart-lines>
+          {%- for item in cart.items -%}
+            {% render 'cart-line', item: item, index: forloop.index %}
+          {%- endfor -%}
+        </ul>
+        {%- if section.settings.show_note -%}
+          <details class="card px-5">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between font-bold">{{ 'cart.note' | t }}<span class="v-plus transition">{% render 'icon', name: 'plus', class: 'size-5' %}</span></summary>
+            <label for="CartNote" class="sr-only">{{ 'cart.note' | t }}</label>
+            <textarea id="CartNote" name="note" class="field mb-5 min-h-28 py-3.5" data-cart-note>{{ cart.note }}</textarea>
+          </details>
+        {%- endif -%}
+        <a href="{{ routes.all_products_collection_url }}" class="inline-flex items-center gap-2 self-start font-medium">{% render 'icon', name: 'arrow-left', class: 'size-4', flip: true %} {{ 'cart.continue' | t }}</a>
+      </div>
 
-<h1>{{ 'cart.title' | t }}</h1>
-
-<form action="{{ routes.cart_url }}" method="post">
-  <table>
-    {% for item in cart.items %}
-      <tr>
-        <td>
-          {% render 'image', image: item.image, url: item.url %}
-        </td>
-        <td>
-          <p>{{ item.product.title }}</p>
-          {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-        </td>
-        <td>
-          <input type="text" name="updates[]" value="{{ item.quantity }}">
-          <input type="submit" value="{{ 'cart.update' | t }}">
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
-
-  <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-</form>
+      <aside class="card flex flex-[1_1_340px] flex-col gap-4 self-start p-7 lg:sticky lg:top-24">
+        <h2 class="text-2xl font-black uppercase">{{ 'cart.summary' | t }}</h2>
+        <div class="flex justify-between"><span class="text-muted">{{ 'cart.subtotal' | t }}</span><strong>{{ cart.items_subtotal_price | money }}</strong></div>
+        {%- for discount in cart.cart_level_discount_applications -%}
+          <div class="flex justify-between text-accent"><span>{{ discount.title }}</span><span>−{{ discount.total_allocated_amount | money }}</span></div>
+        {%- endfor -%}
+        <p class="text-sm text-muted">{{ 'cart.taxes_note' | t }}</p>
+        <div class="flex items-baseline justify-between border-t border-line pt-4"><strong class="text-lg">{{ 'cart.total' | t }}</strong><strong class="text-2xl">{{ cart.total_price | money_with_currency }}</strong></div>
+        <button type="submit" name="checkout" class="btn-accent min-h-14 w-full">{% render 'icon', name: 'lock', class: 'size-4' %} {{ 'cart.checkout' | t }}</button>
+        {%- if additional_checkout_buttons -%}
+          <div class="[&_.shopify-cleanslate]:!rounded-full">{{ content_for_additional_checkout_buttons }}</div>
+        {%- endif -%}
+      </aside>
+    </form>
+  {%- else -%}
+    <div class="card px-6 py-16 text-center">
+      <span class="mx-auto mb-6 flex size-22 items-center justify-center rounded-full bg-surface-2 text-accent">{% render 'icon', name: 'bag', class: 'size-9' %}</span>
+      <h1 class="h-display text-[clamp(40px,6vw,72px)]">{{ 'cart.empty' | t }}<span class="text-accent">.</span></h1>
+      <p class="mt-4 mb-7 text-lg text-muted">{{ 'cart.empty_text' | t }}</p>
+      <div class="flex flex-wrap justify-center gap-2.5">
+        <a href="{{ routes.all_products_collection_url }}" class="btn-accent">{{ 'general.shop_now' | t }}</a>
+        {%- if shop.customer_accounts_enabled and customer == null -%}<a href="{{ routes.account_login_url }}" class="btn-ghost">{{ 'cart.login' | t }}</a>{%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
 
 {% schema %}
 {
-  "name": "t:general.cart",
-  "settings": []
+  "name": "Cart",
+  "class": "v-main-cart",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "Order note", "default": true }
+  ],
+  "enabled_on": { "templates": ["cart"] }
 }
 {% endschema %}

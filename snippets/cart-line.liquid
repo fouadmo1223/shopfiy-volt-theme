@@ -1,0 +1,40 @@
+{% doc %}
+  One cart line with quantity buttons and remove link.
+
+  @param {object} item - The cart line item
+  @param {number} index - 1-based line number
+  @param {boolean} [compact] - Smaller layout for the cart drawer
+{% enddoc %}
+<li class="flex gap-4 border-b border-surface-2 py-5 {% if compact %}gap-3.5 py-4{% endif %}" data-cart-line="{{ index }}">
+  <a href="{{ item.url }}" class="relative block shrink-0 overflow-hidden rounded-xl bg-surface {% if compact %}w-20{% else %}w-24 sm:w-32{% endif %} aspect-[4/5]">
+    {%- if item.image -%}
+      {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', class: 'absolute inset-0 size-full object-cover', alt: item.product.title }}
+    {%- endif -%}
+  </a>
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div class="flex justify-between gap-3">
+      <a href="{{ item.url }}" class="font-bold {% if compact %}text-[15px]{% else %}text-[17px]{% endif %}">{{ item.product.title }}</a>
+      <span class="shrink-0 text-end font-bold">
+        {%- if item.original_line_price > item.final_line_price -%}<s class="block text-sm font-normal text-muted">{{ item.original_line_price | money }}</s>{%- endif -%}
+        {{ item.final_line_price | money }}
+      </span>
+    </div>
+    {%- unless item.product.has_only_default_variant -%}<p class="text-sm text-muted">{{ item.variant.title }}</p>{%- endunless -%}
+    {%- for prop in item.properties -%}
+      {%- unless prop.last == blank or prop.first contains '_' -%}<p class="text-sm text-muted">{{ prop.first }}: {{ prop.last }}</p>{%- endunless -%}
+    {%- endfor -%}
+    {%- if item.selling_plan_allocation -%}<p class="text-sm text-muted">{{ item.selling_plan_allocation.selling_plan.name }}</p>{%- endif -%}
+    {%- for discount in item.line_level_discount_allocations -%}<p class="text-sm text-accent">{{ discount.discount_application.title }} (−{{ discount.amount | money }})</p>{%- endfor -%}
+    <div class="mt-auto flex items-center gap-4 pt-2">
+      <div class="flex items-center rounded-full border border-line">
+        <button type="button" class="flex size-10 items-center justify-center" data-qty-change="-1" aria-label="{{ 'cart.decrease' | t: title: item.product.title | escape }}">{% render 'icon', name: 'minus', class: 'size-3.5' %}</button>
+        <label>
+          <span class="sr-only">{{ 'products.quantity' | t }}</span>
+          <input type="number" min="0" value="{{ item.quantity }}" class="w-8 bg-transparent text-center font-bold [appearance:textfield]" data-qty-input>
+        </label>
+        <button type="button" class="flex size-10 items-center justify-center" data-qty-change="1" aria-label="{{ 'cart.increase' | t: title: item.product.title | escape }}">{% render 'icon', name: 'plus', class: 'size-3.5' %}</button>
+      </div>
+      <a href="{{ item.url_to_remove }}" class="text-sm text-muted underline" data-cart-remove>{{ 'cart.remove' | t }}</a>
+    </div>
+  </div>
+</li>
