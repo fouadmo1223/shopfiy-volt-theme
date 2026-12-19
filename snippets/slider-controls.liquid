@@ -1,0 +1,12 @@
+{% doc %}
+  Previous / next buttons for a Swiper slider. Place inside the element that has data-slider-wrap.
+
+{% enddoc %}
+<div class="flex items-center gap-2">
+  <button type="button" class="icon-btn size-12" data-slider-prev aria-label="{{ 'general.slider.previous' | t }}">
+    {% render 'icon', name: 'arrow-left', flip: true %}
+  </button>
+  <button type="button" class="icon-btn size-12 border-accent bg-accent text-on-accent" data-slider-next aria-label="{{ 'general.slider.next' | t }}">
+    {% render 'icon', name: 'arrow-right', flip: true %}
+  </button>
+</div>
