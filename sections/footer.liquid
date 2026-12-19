@@ -1,57 +1,115 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
+{%- liquid
+  assign fs = section.settings.footer_style
+  assign centered = false
+  if fs == 'centered'
+    assign centered = true
+  endif
+-%}
+{%- capture brand -%}
+  <div class="flex flex-col gap-5 {% if centered %}items-center{% endif %}">
+    <a href="{{ routes.root_url }}" class="font-heading text-[clamp(48px,7vw,72px)] leading-none font-black tracking-tight uppercase">
+      {%- render 'logo' -%}
+    </a>
+    {%- if section.settings.text != blank -%}
+      <div class="rte max-w-xs text-[15px] text-muted">{{ section.settings.text }}</div>
+    {%- endif -%}
+    {% render 'social-links' %}
   </div>
-
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
-
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
-      {% endfor %}
-    {% endif %}
+{%- endcapture -%}
+{%- capture columns -%}
+  {%- for block in section.blocks -%}
+    <div class="flex flex-col gap-3 text-[15px] {% if centered %}items-center{% endif %}" {{ block.shopify_attributes }}>
+      <h2 class="font-sans text-base font-bold normal-case tracking-normal">{{ block.settings.heading }}</h2>
+      {%- if block.type == 'policies' -%}
+        {%- if shop.policies.size > 0 -%}
+          <ul class="flex flex-col gap-2.5" role="list">
+            {%- for policy in shop.policies -%}
+              <li><a href="{{ policy.url }}" class="text-muted transition hover:text-fg">{{ policy.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      {%- elsif block.settings.menu != blank -%}
+        {%- comment -%} Long menus split into two columns {%- endcomment -%}
+        <ul class="{% if block.settings.menu.links.size > 4 and centered == false %}grid grid-cols-2 gap-x-8 gap-y-2.5{% else %}flex flex-col gap-2.5{% endif %}" role="list">
+          {%- for link in block.settings.menu.links -%}
+            <li><a href="{{ link.url }}" class="text-muted transition hover:text-fg">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+<footer class="mt-auto border-t border-line" data-footer-style="{{ fs }}">
+  {%- if centered -%}
+    <div class="container-x flex flex-col items-center gap-12 py-14 text-center">
+      {{ brand }}
+      <div class="flex flex-wrap justify-center gap-x-16 gap-y-10">{{ columns }}</div>
+    </div>
+  {%- else -%}
+    <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+      {{ brand }}
+      {{ columns }}
+    </div>
+  {%- endif -%}
+  {%- if fs == 'mega' -%}
+    <div class="container-x overflow-hidden" aria-hidden="true">
+      <p class="m-0 select-none whitespace-nowrap font-heading text-[clamp(64px,19vw,320px)] leading-[0.78] font-black tracking-tight text-transparent uppercase [-webkit-text-stroke:1.5px_var(--v-line)] transition-[-webkit-text-stroke-color] duration-500 hover:[-webkit-text-stroke-color:var(--v-accent)]">{{ shop.name }}</p>
+    </div>
+  {%- endif -%}
+  <div class="container-x flex flex-wrap items-center gap-4 border-t border-line py-6 text-[13px] text-muted {% if centered %}flex-col justify-center text-center{% else %}justify-between{% endif %} {% if fs == 'mega' %}mt-6{% endif %}">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}. {{ powered_by_link }}</p>
+    <div class="flex flex-wrap items-center gap-3 {% if centered %}justify-center{% endif %}">
+      {% render 'localization-form', id: 'FooterLocalization', class: 'flex flex-wrap gap-2', show_country: true %}
+      {%- if section.settings.show_payment_icons -%}
+        <ul class="flex flex-wrap gap-1.5" role="list">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'h-6 w-auto' }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
   </div>
 </footer>
 
-{% stylesheet %}
-  footer {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 2rem;
-  }
-  footer a {
-    text-decoration: none;
-    color: var(--color-foreground);
-  }
-  footer .footer__links,
-  footer .footer__payment {
-    display: flex;
-    gap: 1rem;
-  }
-{% endstylesheet %}
-
 {% schema %}
 {
-  "name": "t:general.footer",
+  "name": "Footer",
+  "class": "v-footer-section",
   "settings": [
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Technical streetwear for the daily commute.</p>" },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
     {
-      "type": "link_list",
-      "id": "menu",
-      "label": "t:labels.menu"
+      "type": "select",
+      "id": "footer_style",
+      "label": "Footer style",
+      "options": [
+        { "value": "columns", "label": "Columns: logo left, links on the right" },
+        { "value": "centered", "label": "Centered: everything in the middle" },
+        { "value": "mega", "label": "Mega: columns and a giant store name" }
+      ],
+      "default": "columns"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
     },
     {
-      "type": "checkbox",
-      "id": "show_payment_icons",
-      "label": "t:labels.show_payment_icons",
-      "default": true
+      "type": "policies",
+      "name": "Policies",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Policies", "info": "Lists the policies written in Settings > Policies." }
+      ]
     }
-  ]
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Footer", "blocks": [{ "type": "menu" }] }],
+  "enabled_on": { "groups": ["footer"] }
 }
 {% endschema %}

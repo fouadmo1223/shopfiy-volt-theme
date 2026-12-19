@@ -1,0 +1,49 @@
+{% doc %}
+  Large link rows for the social profiles set in Theme settings > Social media.
+  @param {string} [class] - Extra classes for the list
+{% enddoc %}
+{%- assign networks = 'linkedin,github,portfolio,email,instagram,tiktok,youtube,x,facebook' | split: ',' -%}
+{%- assign labels = 'LinkedIn,GitHub,Portfolio,Email,Instagram,TikTok,YouTube,X,Facebook' | split: ',' -%}
+<ul class="border-t border-line {{ class }}" role="list">
+  {%- for n in networks -%}
+    {%- assign key = 'social_' | append: n -%}
+    {%- assign url = settings[key] | strip -%}
+    {%- if url != blank -%}
+      {%- liquid
+        assign icon = n
+        if n == 'portfolio'
+          assign icon = 'globe'
+        endif
+        assign shown = url | remove: 'https://' | remove: 'http://' | remove: 'www.' | remove: 'mailto:'
+        assign last = shown | slice: -1
+        if last == '/'
+          assign shown = shown | split: '' | reverse | join: '' | remove_first: '/' | split: '' | reverse | join: ''
+        endif
+        if n == 'email'
+          assign icon = 'mail'
+          unless url contains 'mailto:'
+            assign url = 'mailto:' | append: url
+          endunless
+        endif
+      -%}
+      <li class="border-b border-line">
+        <a
+          href="{{ url }}"
+          class="group flex items-center gap-4 py-4 transition-[padding] duration-500 ease-out hover:ps-3 md:gap-5 md:py-5"
+          {% unless n == 'email' %}target="_blank" rel="noopener"{% endunless %}
+        >
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-full border border-line transition duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-black md:size-12">
+            {% render 'icon', name: icon, class: 'size-5' %}
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block font-heading text-[clamp(20px,2.2vw,28px)] leading-none font-black uppercase transition-colors duration-300 group-hover:text-accent">{{ labels[forloop.index0] }}</span>
+            <span class="mt-1.5 block truncate text-sm text-muted">{{ shown }}</span>
+          </span>
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 transition duration-500 group-hover:-rotate-45 group-hover:bg-accent group-hover:text-black">
+            {% render 'icon', name: 'arrow-right', class: 'size-4 rtl-flip' %}
+          </span>
+        </a>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+</ul>

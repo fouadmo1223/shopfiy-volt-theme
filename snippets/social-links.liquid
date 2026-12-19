@@ -1,0 +1,22 @@
+{% doc %}
+  Social media icon links from theme settings.
+{% enddoc %}
+{%- assign networks = 'instagram,tiktok,youtube,x,facebook,linkedin,github,portfolio,email' | split: ',' -%}
+{%- assign labels = 'Instagram,TikTok,YouTube,X,Facebook,LinkedIn,GitHub,Portfolio,Email' | split: ',' -%}
+<ul class="flex flex-wrap gap-2" role="list">
+  {%- for n in networks -%}
+    {%- assign key = 'social_' | append: n -%}
+    {%- if settings[key] != blank -%}
+      {%- assign icon = n -%}
+      {%- assign url = settings[key] -%}
+      {%- if n == 'portfolio' -%}{%- assign icon = 'globe' -%}{%- endif -%}
+      {%- if n == 'email' -%}{%- assign icon = 'mail' -%}{%- unless url contains 'mailto:' -%}{%- assign url = 'mailto:' | append: url -%}{%- endunless -%}{%- endif -%}
+      <li>
+        <a href="{{ url }}" class="icon-btn" {% unless n == 'email' %}target="_blank" rel="noopener"{% endunless %} title="{{ labels[forloop.index0] }}">
+          {% render 'icon', name: icon, class: 'size-[18px]' %}
+          <span class="sr-only">{{ labels[forloop.index0] }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+</ul>

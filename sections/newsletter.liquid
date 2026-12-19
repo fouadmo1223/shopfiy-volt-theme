@@ -1,0 +1,54 @@
+{%- assign s = section.settings -%}
+<section class="container-x section-y">
+  <div class="flex flex-wrap items-end justify-between gap-8 rounded-card {% if s.style == 'accent' %}bg-accent text-on-accent{% else %}bg-surface{% endif %} p-[clamp(28px,6vw,64px)]" data-reveal>
+    <div class="flex-[1_1_420px]">
+      <h2 class="h-display text-[clamp(44px,8vw,104px)]">{{ s.heading }}</h2>
+      {%- if s.text != blank -%}<p class="mt-4 max-w-md text-lg opacity-80">{{ s.text }}</p>{%- endif -%}
+    </div>
+    {%- assign form_id = 'Newsletter-' | append: section.id -%}
+    {%- form 'customer', id: form_id, class: 'flex-[1_1_380px] max-w-xl' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if form.posted_successfully? -%}
+        <p class="text-lg font-bold" role="status">{{ 'newsletter.success' | t }}</p>
+      {%- else -%}
+        <div class="flex flex-wrap gap-2">
+          <label for="NewsletterEmail-{{ section.id }}" class="sr-only">{{ 'newsletter.email' | t }}</label>
+          <input
+            id="NewsletterEmail-{{ section.id }}"
+            type="email"
+            name="contact[email]"
+            required
+            autocomplete="email"
+            placeholder="{{ 'newsletter.email' | t }}"
+            class="min-h-14 min-w-0 flex-1 rounded-full border-0 bg-bg px-6 text-fg placeholder:text-muted"
+          >
+          <button class="btn min-h-14 {% if s.style == 'accent' %}bg-bg text-fg{% else %}bg-accent text-on-accent{% endif %}">{{ 'newsletter.subscribe' | t }}</button>
+        </div>
+        {%- if form.errors -%}<p class="mt-3 text-sm font-bold" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>{%- endif -%}
+        <p class="mt-3 text-sm opacity-70">{{ 'newsletter.note' | t }}</p>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "class": "v-newsletter",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "accent", "label": "Accent color" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "accent"
+    },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Join the list." },
+    { "type": "text", "id": "text", "label": "Text", "default": "Early access to drops. No spam." }
+  ],
+  "presets": [{ "name": "Newsletter" }]
+}
+{% endschema %}

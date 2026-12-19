@@ -1,0 +1,28 @@
+{%- assign s = section.settings -%}
+<section class="container-x section-y">
+  <div class="grid gap-10 rounded-[clamp(24px,3vw,40px)] border border-line bg-surface p-[clamp(24px,5vw,64px)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+    <div class="flex flex-col items-start gap-5">
+      {%- if s.eyebrow != blank -%}<p class="text-xs font-bold tracking-[0.14em] text-accent uppercase">{{ s.eyebrow }}</p>{%- endif -%}
+      <h2 class="h-section [&_strong]:text-accent" data-split>{{ s.heading }}</h2>
+      {%- if s.text != blank -%}<div class="rte max-w-md text-lg leading-relaxed text-muted">{{ s.text }}</div>{%- endif -%}
+      {%- if s.button != blank -%}<a href="{{ s.link | default: '/pages/contact' }}" class="btn-ghost mt-2">{{ s.button }}</a>{%- endif -%}
+    </div>
+    <div data-reveal>{% render 'social-rows' %}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Social links",
+  "class": "v-social-connect",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Label", "default": "Say hi" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Let's <strong>connect</strong>" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Follow along, see the work behind the store, or just say hello.</p>" },
+    { "type": "text", "id": "button", "label": "Button label", "default": "Contact us" },
+    { "type": "url", "id": "link", "label": "Button link" },
+    { "type": "paragraph", "content": "Links come from Theme settings > Social media." }
+  ],
+  "presets": [{ "name": "Social links" }]
+}
+{% endschema %}
