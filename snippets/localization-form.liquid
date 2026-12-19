@@ -1,0 +1,56 @@
+{% doc %}
+  Language (and optional country) selector. Works with any languages added in
+  Settings > Languages. Submits when the selection changes.
+
+  @param {string} id - Unique id prefix
+  @param {boolean} [show_country] - Also show the country / currency selector
+  @param {string} [class] - Wrapper classes
+{% enddoc %}
+{%- liquid
+  assign show_lang = false
+  if localization.available_languages.size > 1
+    assign show_lang = true
+  endif
+  assign show_cty = false
+  if show_country and localization.available_countries.size > 1
+    assign show_cty = true
+  endif
+-%}
+{%- if show_lang or show_cty -%}
+  {%- form 'localization', id: id, class: class -%}
+    {%- if show_lang -%}
+      <label class="relative inline-flex items-center">
+        <span class="sr-only">{{ 'general.language' | t }}</span>
+        {% render 'icon', name: 'globe', class: 'pointer-events-none absolute start-3.5 size-4' %}
+        <select
+          name="language_code"
+          data-localization-select
+          class="min-h-11 cursor-pointer appearance-none rounded-full border border-line bg-transparent ps-10 pe-4 text-sm font-medium hover:border-fg"
+        >
+          {%- for language in localization.available_languages -%}
+            <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}" class="bg-bg" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+              {{- language.endonym_name | capitalize -}}
+            </option>
+          {%- endfor -%}
+        </select>
+      </label>
+    {%- endif -%}
+    {%- if show_cty -%}
+      <label class="relative inline-flex items-center">
+        <span class="sr-only">{{ 'general.country' | t }}</span>
+        <select
+          name="country_code"
+          data-localization-select
+          class="min-h-11 cursor-pointer appearance-none rounded-full border border-line bg-transparent px-4 text-sm font-medium hover:border-fg"
+        >
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}" class="bg-bg" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+              {{- country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol -}})
+            </option>
+          {%- endfor -%}
+        </select>
+      </label>
+    {%- endif -%}
+    <noscript><button class="btn-ghost min-h-11">{{ 'general.update' | t }}</button></noscript>
+  {%- endform -%}
+{%- endif -%}

@@ -1,0 +1,16 @@
+{% doc %}
+  Collection card for the phone menu's sideways row.
+
+  @param {collection} collection - The collection to show
+{% enddoc %}
+{%- assign img = collection.featured_image | default: collection.products.first.featured_media -%}
+<a href="{{ collection.url }}" class="group relative block aspect-[3/4] w-[42%] shrink-0 snap-start overflow-hidden rounded-[18px] bg-surface-2">
+  {%- if img -%}
+    {{ img | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200, 400', sizes: '180px', class: 'absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105', alt: '' }}
+  {%- endif -%}
+  <span class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></span>
+  <span class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+    <span class="min-w-0 font-heading text-[15px] leading-[1.05] font-black text-white uppercase [overflow-wrap:anywhere]">{{ collection.title }}</span>
+    <span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-on-accent">{% render 'icon', name: 'arrow-up-right', class: 'size-3.5' %}</span>
+  </span>
+</a>

@@ -1,0 +1,56 @@
+{%- comment -%}
+  Rendered by /search/suggest?section_id=predictive-search and shown under the header search box.
+{%- endcomment -%}
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign res = predictive_search.resources
+    assign terms = predictive_search.terms | escape
+  -%}
+  <div class="card flex flex-wrap gap-8 p-6 shadow-2xl" data-predictive-results>
+    {%- if res.queries.size > 0 or res.collections.size > 0 or res.pages.size > 0 or res.articles.size > 0 -%}
+      <div class="flex flex-[1_1_200px] flex-col gap-5">
+        {%- if res.queries.size > 0 -%}
+          <div>
+            <p class="eyebrow mb-2 text-muted">{{ 'search.suggestions' | t }}</p>
+            <ul role="list">
+              {%- for q in res.queries -%}
+                <li><a href="{{ q.url }}" class="flex items-center gap-2.5 py-2 hover:text-accent">{% render 'icon', name: 'search', class: 'size-4 text-muted' %}<span>{{ q.styled_text }}</span></a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if res.collections.size > 0 -%}
+          <div>
+            <p class="eyebrow mb-2 text-muted">{{ 'search.collections' | t }}</p>
+            <div class="flex flex-wrap gap-2">{%- for c in res.collections -%}<a href="{{ c.url }}" class="chip min-h-10">{{ c.title }}</a>{%- endfor -%}</div>
+          </div>
+        {%- endif -%}
+        {%- if res.pages.size > 0 or res.articles.size > 0 -%}
+          <div>
+            <p class="eyebrow mb-2 text-muted">{{ 'search.pages' | t }}</p>
+            {%- for p in res.pages -%}<a href="{{ p.url }}" class="block py-1.5 hover:text-accent">{{ p.title }}</a>{%- endfor -%}
+            {%- for a in res.articles -%}<a href="{{ a.url }}" class="block py-1.5 hover:text-accent">{{ a.title }}</a>{%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="flex flex-[2_1_340px] flex-col gap-1">
+      <p class="eyebrow mb-2 text-muted">{{ 'search.products' | t }}</p>
+      {%- for product in res.products -%}
+        <a href="{{ product.url }}" class="flex items-center gap-3.5 rounded-2xl p-2 hover:bg-surface-2">
+          <span class="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface-2">
+            {%- if product.featured_media -%}{{ product.featured_media | image_url: width: 140 | image_tag: loading: 'lazy', class: 'absolute inset-0 size-full object-cover', alt: '' }}{%- endif -%}
+          </span>
+          <span class="min-w-0 flex-1 truncate font-medium">{{ product.title }}</span>
+          {% render 'price', product: product, class: 'text-sm' %}
+        </a>
+      {%- else -%}
+        <p class="py-2 text-muted">{{ 'search.no_products' | t }}</p>
+      {%- endfor -%}
+    </div>
+    <a href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&options%5Bprefix%5D=last" class="flex basis-full items-center justify-between border-t border-line pt-4 font-bold">
+      {{ 'search.search_for' | t: terms: terms }}
+      <span class="text-accent">{% render 'icon', name: 'arrow-right', flip: true %}</span>
+    </a>
+  </div>
+{%- endif -%}
