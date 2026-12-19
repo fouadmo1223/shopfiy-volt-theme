@@ -1,18 +1,47 @@
+{% doc %}
+  Outputs theme settings as CSS variables. Tailwind reads these through @theme in src/css/app.css.
+{% enddoc %}
+{%- liquid
+  assign heading_font = settings.font_heading
+  assign body_font = settings.font_body
+  assign body_bold = body_font | font_modify: 'weight', 'bold'
+  assign body_medium = body_font | font_modify: 'weight', '500'
+-%}
 {% style %}
-  {% # Loads all font variantions with display: swap %}
-  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_bold | font_face: font_display: 'swap' }}
+  {{ body_medium | font_face: font_display: 'swap' }}
 
   :root {
-    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
-    --font-primary--style: {{ settings.type_primary_font.style }};
-    --font-primary--weight: {{ settings.type_primary_font.weight }};
-    --page-width: {{ settings.max_page_width }};
-    --page-margin: {{ settings.min_page_margin }}px;
-    --color-background: {{ settings.background_color }};
-    --color-foreground: {{ settings.foreground_color }};
-    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --v-bg: {{ settings.color_bg }};
+    --v-fg: {{ settings.color_fg }};
+    --v-accent: {{ settings.color_accent }};
+    --v-on-accent: {{ settings.color_on_accent }};
+    --v-surface: {{ settings.color_surface }};
+    --v-surface-2: {{ settings.color_surface_2 }};
+    --v-line: {{ settings.color_line }};
+    --v-muted: {{ settings.color_muted }};
+    --v-sale: {{ settings.color_sale }};
+    --v-font-heading: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --v-font-heading-weight: {{ heading_font.weight }};
+    --v-font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --v-font-body-weight: {{ body_font.weight }};
+    --v-heading-case: {{ settings.heading_case }};
+    --v-page-width: {{ settings.page_width }};
+    --v-radius: {{ settings.card_radius }}px;
+    --v-radius-btn: {{ settings.button_radius }}px;
+    --v-card-ratio: {{ settings.card_image_ratio }};
+  }
+
+  {%- comment -%} Arabic and other RTL scripts: use fonts that include those letters. {%- endcomment -%}
+  [dir='rtl'] {
+    --v-font-heading: {{ heading_font.family }}, 'Noto Kufi Arabic', 'Segoe UI', Tahoma, {{ heading_font.fallback_families }};
+    --v-font-body: {{ body_font.family }}, 'Noto Sans Arabic', 'Segoe UI', Tahoma, {{ body_font.fallback_families }};
+  }
+  [dir='rtl'] .h-display,
+  [dir='rtl'] .h-section {
+    letter-spacing: 0;
+    line-height: 1.15;
   }
 {% endstyle %}

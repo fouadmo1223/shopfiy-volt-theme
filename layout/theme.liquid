@@ -1,23 +1,75 @@
+{%- liquid
+  assign rtl_languages = 'ar,he,fa,ur'
+  assign lang = request.locale.iso_code | split: '-' | first
+  assign dir = 'ltr'
+  if rtl_languages contains lang
+    assign dir = 'rtl'
+  endif
+-%}
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html lang="{{ request.locale.iso_code }}" dir="{{ dir }}">
   <head>
-    {% # Inlined CSS Variables %}
-    {% render 'css-variables' %}
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    {%- unless settings.animations -%}
+      <script>
+        document.documentElement.classList.add('no-motion');
+      </script>
+    {%- endunless -%}
 
-    {% # Load and preload the critical CSS %}
-    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
-
-    {% # Social, title, etc. %}
     {% render 'meta-tags' %}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- else -%}
+      <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}">
+    {%- endif -%}
+
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {% render 'css-variables' %}
+    {{ 'theme.css' | asset_url | stylesheet_tag: preload: true }}
+
+    <script>
+      window.VoltStrings = {
+        addToCart: {{ 'products.add_to_cart' | t | json }},
+        soldOut: {{ 'products.sold_out' | t | json }},
+        unavailable: {{ 'products.unavailable' | t | json }},
+        added: {{ 'cart.added' | t | json }},
+        addError: {{ 'cart.add_error' | t | json }},
+        prevSlide: {{ 'general.slider.previous' | t | json }},
+        nextSlide: {{ 'general.slider.next' | t | json }},
+        cartType: {{ settings.cart_type | json }},
+        cartUrl: {{ routes.cart_url | json }}
+      };
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
 
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body class="min-h-screen">
+    <a href="#MainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] btn-accent">
+      {{- 'general.skip_to_content' | t -}}
+    </a>
+
     {% sections 'header-group' %}
 
-    {{ content_for_layout }}
+    <main id="MainContent" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
+
+    {%- if settings.cart_type == 'drawer' and template.name != 'cart' -%}
+      {% section 'cart-drawer' %}
+    {%- endif -%}
+
+    <div
+      id="v-toast"
+      role="status"
+      aria-live="polite"
+      hidden
+      class="fixed bottom-5 start-1/2 z-[90] -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-fg px-6 py-3.5 text-sm font-bold text-bg shadow-2xl data-[error=true]:bg-sale"
+    ></div>
   </body>
 </html>

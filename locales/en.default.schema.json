@@ -1,76 +1,56 @@
 {
-  "general": {
-    "404": "Not found",
-    "article": "Article",
-    "block": "Block",
-    "blog": "Blog",
-    "cart": "Cart",
-    "collection": "Collection",
-    "collections": "Collections",
-    "collection_card": "Collection card",
-    "collections_grid": "Collections grid",
-    "colors": "Colors",
-    "column": "Column",
-    "content": "Content",
-    "custom_section": "Custom section",
-    "fonts": "Fonts",
-    "footer": "Footer",
-    "group": "Group",
-    "header": "Header",
-    "layout": "Layout",
-    "main": "Main",
-    "page": "Page",
-    "password": "Password",
-    "primary": "Primary",
-    "product": "Product",
-    "row": "Row",
-    "search": "Search",
-    "secondary": "Secondary",
-    "section": "Section",
-    "settings": "Settings",
-    "sidebar": "Sidebar",
-    "text": "Text",
-    "theme": "Theme",
-    "typography": "Typography"
-  },
-  "labels": {
-    "alignment": "Alignment",
-    "background": "Background",
-    "foreground": "Foreground",
-    "grid_gap": "Grid spacing",
-    "grid_item_width": "Grid item width",
-    "input_corner_radius": "Input corner radius",
-    "layout_direction": "Layout direction",
-    "menu": "Menu",
-    "padding": "Padding",
-    "page_margin": "Page margin",
-    "page_width": "Page width",
-    "show_payment_icons": "Show payment icons",
-    "text_style": "Text style",
-    "text": "Text"
-  },
-  "options": {
-    "alignment": {
-      "left": "Left",
-      "center": "Center",
-      "right": "Right"
+  "settings": {
+    "colors": {
+      "name": "Colors",
+      "background": "Background",
+      "text": "Text",
+      "accent": "Accent",
+      "on_accent": "Text on accent",
+      "surface": "Cards",
+      "border": "Borders",
+      "muted": "Muted text",
+      "sale": "Sale"
     },
-    "direction": {
-      "horizontal": "Horizontal",
-      "vertical": "Vertical"
+    "typography": {
+      "name": "Typography",
+      "heading_font": "Heading font",
+      "heading_case": "Heading case",
+      "case_upper": "Uppercase",
+      "case_normal": "Normal",
+      "body_font": "Body font",
+      "arabic_info": "Arabic text uses a matching Arabic system font automatically."
     },
-    "page_width": {
-      "narrow": "Narrow",
-      "wide": "Wide"
+    "layout": {
+      "name": "Layout",
+      "page_width": "Page width",
+      "card_radius": "Card corner radius",
+      "button_radius": "Button corner radius",
+      "animations": "Enable scroll animations"
     },
-    "size": {
-      "large": "Large",
-      "small": "Small"
+    "products": {
+      "name": "Product cards",
+      "image_ratio": "Image ratio",
+      "portrait": "Portrait",
+      "square": "Square",
+      "tall": "Tall",
+      "second_image": "Show second image on hover",
+      "quick_add": "Show quick add button"
     },
-    "text_style": {
-      "title": "Title",
-      "subtitle": "Subtitle",
-      "normal": "Normal text"
+    "cart": {
+      "name": "Cart",
+      "type": "Cart type",
+      "drawer": "Drawer",
+      "page": "Page",
+      "free_shipping": "Free shipping threshold",
+      "free_shipping_info": "In your store's main currency. Set 0 to hide the bar.",
+      "upsell": "Cart drawer suggestions"
     },
+    "social": {
+      "name": "Social media"
+    },
+    "favicon": {
+      "name": "Favicon",
+      "image": "Favicon image"
+    }
   }
 }

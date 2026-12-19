@@ -1,0 +1,25 @@
+{% doc %}
+  Product price with compare-at price.
+
+  @param {product} product - The product
+  @param {object} [variant] - Variant to show (defaults to selected or first available)
+  @param {string} [class] - Wrapper classes
+{% enddoc %}
+{%- liquid
+  assign v = variant | default: product.selected_or_first_available_variant
+  assign on_sale = false
+  if v.compare_at_price > v.price
+    assign on_sale = true
+  endif
+-%}
+<span class="inline-flex flex-wrap items-baseline gap-2 {{ class }}" data-price>
+  {%- if product.price_varies and variant == blank -%}
+    {%- assign min_price = product.price_min | money -%}
+    <span class="font-bold">{{ 'products.from_price' | t: price: min_price }}</span>
+  {%- else -%}
+    <span class="font-bold {% if on_sale %}text-sale{% endif %}">{{ v.price | money }}</span>
+  {%- endif -%}
+  {%- if on_sale -%}
+    <s class="text-muted text-[0.9em]"><span class="sr-only">{{ 'products.regular_price' | t }}</span>{{ v.compare_at_price | money }}</s>
+  {%- endif -%}
+</span>

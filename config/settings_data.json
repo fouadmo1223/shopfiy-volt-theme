@@ -8,5 +8,11 @@
  * ------------------------------------------------------------
  */
 {
-  "current": {}
+  "current": {
+    "social_github": "https://github.com/fouadmo1223",
+    "social_linkedin": "https://www.linkedin.com/in/fouadmohamed2000/",
+    "social_portfolio": "https://potifolio-eta-six.vercel.app/",
+    "social_email": "fm0850020@gmail.com",
+    "logo_text": "Volt"
+  }
 }

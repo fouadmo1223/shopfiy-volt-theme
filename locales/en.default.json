@@ -1,52 +1,260 @@
 {
-  "404": {
-    "title": "404",
-    "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
+  "general": {
+    "skip_to_content": "Skip to content",
+    "menu": "Menu",
+    "main_menu": "Main menu",
+    "close": "Close",
+    "search": "Search",
+    "search_placeholder": "Search products",
+    "account": "Account",
+    "cart": "Cart",
+    "language": "Language",
+    "country": "Country/region",
+    "update": "Update",
+    "view_all": "View all",
+    "play_video": "Play video",
+    "learn_more": "Learn more",
+    "rating": "Rated {{ rating }} out of 5",
+    "directions": "Get directions",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "shop_now": "Shop now",
+    "categories": "Categories",
+    "pagination": "Pagination",
+    "slider": {
+      "previous": "Previous slide",
+      "next": "Next slide"
+    },
+    "countdown": {
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Min",
+      "seconds": "Sec"
+    },
+    "verified_buyer": "Verified buyer"
   },
-  "blog": {
-    "article_comments": "Comments",
-    "article_metadata_html": "{{ date }} by {{ author }}",
-    "comment_form_body": "Comment",
-    "comment_form_email": "Email",
-    "comment_form_name": "Name",
-    "comment_form_submit": "Post",
-    "comment_form_title": "Add a comment"
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "sale": "Sale",
+    "quick_add": "Quick add",
+    "choose_options": "Choose options",
+    "placeholder_title": "Product title",
+    "from_price": "From {{ price }}",
+    "regular_price": "Regular price",
+    "quantity": "Quantity",
+    "view_details": "View details",
+    "choose_product": "Choose a product",
+    "add_item": "Add {{ title }} to cart",
+    "add_look": "Add the full look",
+    "tax_note": "Taxes included. Shipping calculated at checkout.",
+    "low_stock": {
+      "one": "Only {{ count }} left",
+      "other": "Only {{ count }} left"
+    },
+    "size_guide": "Size guide",
+    "description": "Description",
+    "media": "Show image {{ index }}"
   },
   "cart": {
-    "checkout": "Checkout",
-    "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
+    "title": "Your cart",
+    "added": "Added to cart",
+    "add_error": "Could not add this item. Please try again.",
+    "checkout": "Check out",
+    "continue": "Continue shopping",
+    "remove": "Remove",
+    "decrease": "Decrease quantity of {{ title }}",
+    "increase": "Increase quantity of {{ title }}",
+    "empty": "Your cart is empty",
+    "empty_text": "Find something you love and it will show up here.",
+    "login": "Log in to see your cart",
+    "note": "Add an order note",
+    "subtotal": "Subtotal",
+    "summary": "Order summary",
+    "total": "Total",
+    "taxes_note": "Taxes and shipping calculated at checkout",
+    "upsell": "You may also like",
+    "view": "View cart",
+    "free_shipping_away": "You are {{ amount }} away from free shipping",
+    "free_shipping_reached": "You have free shipping"
   },
-  "customers": {
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "submit": "Sign in",
-      "title": "Login"
-    }
-  },
-  "collections": {
-    "title": "Collections"
-  },
-  "gift_card": {
-    "add_to_apple_wallet": "Add to Apple Wallet",
-    "card": "Gift card",
-    "expired": "This gift card has expired",
-    "expires_on": "Expires on {{ expires_on }}",
-    "use_at_checkout": "Use this gift card at checkout"
-  },
-  "password": {
-    "title": "This shop is private",
-    "password": "Password",
-    "enter": "Enter"
+  "facets": {
+    "filters": "Filters",
+    "sort": "Sort by",
+    "remove": "Remove filter",
+    "clear": "Clear",
+    "clear_all": "Clear all",
+    "count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "show_results": {
+      "one": "Show {{ count }} result",
+      "other": "Show {{ count }} results"
+    },
+    "from": "From",
+    "to": "To",
+    "load_more": "Load more",
+    "showing": "Showing {{ shown }} of {{ total }}",
+    "no_products": "No products match these filters"
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search articles, pages, or products",
-    "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "results_for": "Results for",
+    "nothing_for": "Nothing for",
+    "no_results_help": "Check the spelling or try a broader word. Popular searches:",
+    "trending": "Trending right now",
+    "suggestions": "Suggestions",
+    "collections": "Collections",
+    "pages": "Pages",
+    "products": "Products",
+    "no_products": "No products found",
+    "search_for": "Search for “{{ terms }}”",
+    "article": "Article",
+    "page": "Page"
+  },
+  "collections": {
+    "title": "All collections"
+  },
+  "blog": {
+    "all": "All",
+    "tags": "Tags",
+    "empty": "No posts yet.",
+    "read_more": "Read more",
+    "read_time": {
+      "one": "{{ count }} min read",
+      "other": "{{ count }} min read"
+    },
+    "share_x": "Share on X",
+    "share_facebook": "Share on Facebook",
+    "shop_story": "Shop the story",
+    "comments": {
+      "one": "{{ count }} comment",
+      "other": "{{ count }} comments"
+    },
+    "comment": "Comment",
+    "post_comment": "Post comment",
+    "moderated_note": "Comments are checked before they are shown.",
+    "comment_posted": "Your comment was posted.",
+    "comment_moderated": "Thanks! Your comment will show once it is approved."
+  },
+  "newsletter": {
+    "email": "Email address",
+    "subscribe": "Subscribe",
+    "success": "Thanks for subscribing!",
+    "note": "No spam. Unsubscribe any time."
+  },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "order": "Order number (optional)",
+    "topic": "Topic",
+    "message": "Message",
+    "privacy": "We only use your details to reply to you.",
+    "send": "Send message",
+    "success": "Thanks! We will get back to you soon."
+  },
+  "not_found": {
+    "title": "Page not found",
+    "text": "The page you are looking for has moved or does not exist.",
+    "home": "Back to home"
+  },
+  "password": {
+    "owner": "Store owner",
+    "password": "Password",
+    "enter": "Enter",
+    "notify": "Notify me",
+    "notify_text": "Be the first to know when we open.",
+    "admin_html": "Are you the store owner? <a href=\"{{ url }}\" class=\"underline\">Log in here</a>"
+  },
+  "gift_card": {
+    "title": "Gift card",
+    "initial": "Original value {{ value }}",
+    "expired": "Expired",
+    "expires": "Expires {{ date }}",
+    "code_label": "Use this code at checkout",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "shop": "Start shopping",
+    "apple_wallet": "Add to Apple Wallet"
+  },
+  "customer": {
+    "account": "Account",
+    "account_hello": "Hi, {{ name }}",
+    "details": "Account details",
+    "logout": "Log out",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "password": "Password",
+    "password_confirm": "Confirm password",
+    "login": {
+      "title": "Log in",
+      "heading": "Welcome back",
+      "submit": "Log in",
+      "forgot": "Forgot your password?",
+      "guest": "Checking out as a guest?",
+      "guest_button": "Continue as guest"
+    },
+    "recover": {
+      "heading": "Reset your password",
+      "text": "We will email you a link to reset your password.",
+      "submit": "Send link",
+      "cancel": "Back to log in",
+      "success": "We sent you an email with a reset link."
+    },
+    "register": {
+      "title": "Create account",
+      "pitch": "New here? Join the crew.",
+      "perk_orders": "Track your orders",
+      "perk_checkout": "Check out faster",
+      "perk_drops": "Early access to new drops",
+      "marketing": "Email me about new drops and offers",
+      "submit": "Create account",
+      "have_account": "Already have an account?"
+    },
+    "activate": {
+      "title": "Activate account",
+      "text": "Create a password to activate your account.",
+      "submit": "Activate account",
+      "decline": "Decline invitation"
+    },
+    "reset": {
+      "title": "Reset password",
+      "text": "Enter a new password for your account.",
+      "submit": "Reset password"
+    },
+    "orders": {
+      "title": "Order history",
+      "order": "Order {{ name }}",
+      "none": "You have not placed any orders yet.",
+      "cancelled": "Cancelled",
+      "cancelled_on": "Cancelled on {{ date }}",
+      "track": "Track package",
+      "shipping_address": "Shipping address",
+      "billing_address": "Billing address",
+      "back": "Back to account"
+    },
+    "addresses": {
+      "title": "Addresses",
+      "manage": {
+        "one": "Manage address ({{ count }})",
+        "other": "Manage addresses ({{ count }})"
+      },
+      "default": "Default",
+      "add": "Add address",
+      "edit": "Edit",
+      "delete": "Delete",
+      "delete_confirm": "Delete this address?",
+      "save": "Save address",
+      "set_default": "Set as default address",
+      "company": "Company",
+      "address1": "Address",
+      "address2": "Apartment, suite, etc.",
+      "city": "City",
+      "zip": "Postal code",
+      "province": "Province/state",
+      "phone": "Phone"
+    }
   }
 }
